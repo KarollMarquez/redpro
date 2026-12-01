@@ -1,0 +1,19 @@
+name: MCP Server Configuration
+version: 0.0.1
+schema: v1
+
+mcpServers:
+  - name: Supabase
+    type: streamable-http
+    url: https://mcp.supabase.com/mcp
+    apiKey: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+  - name: GitHub
+    type: stdio
+    command: npx
+    args:
+      - "-y"
+      - "@modelcontextprotocol/server-github"
+    env: 
+      GITHUB_PERSONAL_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      

@@ -23,8 +23,8 @@
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/standalone/umd/vis-network.min.js"></script>
 <script>
-(function(){
- const CSRF={{ csrf()|tojson }};
+document.addEventListener('DOMContentLoaded', function(){
+   const CSRF={{ csrf()|tojson }};
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
  const panel=document.getElementById('mired-panel');
  fetch('/api/mired').then(r=>r.json()).then(d=>{

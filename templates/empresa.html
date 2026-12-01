@@ -1,24 +1,71 @@
-{% extends "base.html" %}{% from "_ui.html" import avatar, persona, constelacion %}{% block c %}
-<section class="card overflow-visible !p-0">
- <div class="hero h-36 rounded-t-2xl">{{ constelacion() }}</div>
- <div class="relative flex flex-wrap items-start gap-5 p-6 pt-0">
-  {{ avatar(e.nombre, true, e.id, 'company') }}
-  <div class="min-w-0 flex-1 pt-5">
-   <p class="text-xs font-bold uppercase tracking-[.18em] text-amber-600">Empresa</p>
-   <h1 class="text-2xl font-extrabold">{{ e.nombre }}</h1>
-   <p class="mt-1 text-slate-600">{{ e.sector or 'Sector no registrado' }} · {{ e.ciudad or 'Ubicación no registrada' }}{% if e.tamano %} · {{ e.tamano }} personas{% endif %}</p>{% if es_equipo %}<a class="mt-3 inline-flex text-sm font-bold text-teal-700 hover:underline" href="/empleos">Administrar mis ofertas →</a>{% endif %}
+{{ markers de posición }}
+  {% extends "base.html" %}
+  {% from "_ui.html" import avatar, persona, constelacion %}
+  {% block c %}
+  <!-- Company Header -->
+  <section class="rounded-2xl overflow-hidden border-glass mt-4 mb-8" style="background: var(--card2); backdrop-blur-sm;">
+   <div class="hero h-48 rounded-t-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
+    {{ constelacion() }}
+   </div>
+   <div class="relative flex flex-wrap items-start gap-5 p-6 pt-0">
+    {{ avatar(e.nombre, true, e.id, 'company') }}
+    <div class="min-w-0 flex-1 pt-5">
+     <p class="text-xs font-bold uppercase tracking-[.18em] text-primary">Empresa</p>
+     <h1 class="text-3xl md:text-4xl font-extrabold text-[var(--text)]">{{ e.nombre }}</h1>
+     <p class="mt-1 text-slate-400">{{ e.sector or 'Sector no registrado' }} · {{ e.ciudad or 'Ubicación no registrada' }}{% if e.tamano %} · {{ e.tamano }} personas{% endif %}</p>
+     {% if es_equipo %}<a class="mt-3 inline-flex text-sm font-bold text-primary hover:text-primary-400 transition-colors" href="/empleos">Administrar mis ofertas →</a>{% endif %}
+    </div>
+   </div>
+  </section>
+
+  <!-- Company Description -->
+  {% if e.descripcion %}<section class="rounded-2xl p-6 mb-8 border-border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <p class="eyebrow text-primary mb-2">Sobre la empresa</p>
+   <p class="mt-2 max-w-3xl whitespace-pre-line leading-relaxed text-slate-300">{{ e.descripcion }}</p>
+  </section>{% endif %}
+
+  <!-- Offers and Team -->
+  <div class="grid gap-6 md:grid-cols-3">
+   <section class="rounded-2xl overflow-hidden border-glass md:col-span-2" style="background: var(--card2); backdrop-blur-sm;">
+    <div class="p-6 md:p-8">
+     <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold">Ofertas abiertas</h2>
+      <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ ofertas|length }} oferta{{ '' if ofertas|length == 1 else 's' }}</span>
+     </div>
+     <div class="mt-4 space-y-3">
+      {% for o in ofertas %}
+      <article class="rounded-2xl overflow-hidden border-glass hover:border-primary transition-all duration-300" style="background: var(--card2); backdrop-blur-sm;">
+       <div class="p-4 md:p-5 border-b border-slate-200">
+        <h3 class="font-extrabold line-clamp-2 hover:text-primary transition-colors">{{ o.titulo }}</h3>
+        {% if o.descripcion %}<p class="mt-2 text-sm leading-relaxed text-slate-400 line-clamp-2">{{ o.descripcion }}</p>{% endif %}
+       </div>
+       <div class="p-3 md:p-4 border-t border-slate-200">
+        <div class="flex flex-wrap gap-2">
+         <a class="inline-flex text-sm font-bold text-primary hover:text-primary-400 transition-colors" href="/empleo/{{ o.id }}">Ver oferta →</a>
+         {% if es_equipo %}<a class="inline-flex text-sm font-bold text-indigo-600 hover:text-indigo-400 transition-colors" href="/empleo/{{ o.id }}/candidatos">Ver candidatos →</a>{% endif %}
+        </div>
+       </div>
+      </article>
+      {% else %}
+      <p class="text-sm text-slate-400">Esta empresa todavía no tiene ofertas publicadas.</p>
+      {% endif %}
+     </div>
+    </div>
+   </section>
+
+   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+    <div class="p-6 md:p-8">
+     <h2 class="text-2xl font-bold mb-3">Equipo en RedPro</h2>
+     <div class="mt-3 divide-y divide-slate-200">
+      {% for u in equipo %}
+      {% call persona(u) %}
+      <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ u.cargo or 'Colaborador' }}</span>
+      {% endcall %}
+      {% else %}
+      <p class="text-sm text-slate-400">Aún no hay personas registradas en esta empresa.</p>
+      {% endfor %}
+     </div>
+    </div>
+   </section>
   </div>
- </div>
-</section>
-{% if e.descripcion %}<section class="card"><p class="eyebrow">Sobre la empresa</p><p class="mt-2 max-w-3xl whitespace-pre-line leading-relaxed text-slate-600">{{ e.descripcion }}</p></section>{% endif %}
-<div class="grid gap-5 md:grid-cols-3">
- <section class="card md:col-span-2">
-  <div class="flex items-center justify-between"><h2 class="h2">Ofertas abiertas</h2><span class="chip">{{ ofertas|length }} oferta{{ '' if ofertas|length == 1 else 's' }}</span></div>
-  <div class="mt-4 space-y-3">
-   {% for o in ofertas %}<article class="rounded-2xl border border-slate-200 p-4"><h3 class="font-extrabold">{{ o.titulo }}</h3>{% if o.descripcion %}<p class="mt-2 text-sm leading-relaxed text-slate-600">{{ o.descripcion }}</p>{% endif %}<div class="mt-3 flex flex-wrap gap-4"><a class="inline-flex text-sm font-bold text-teal-700 hover:underline" href="/empleo/{{ o.id }}">Ver oferta →</a>{% if es_equipo %}<a class="inline-flex text-sm font-bold text-indigo-700 hover:underline" href="/empleo/{{ o.id }}/candidatos">Ver candidatos →</a>{% endif %}</div></article>
-   {% else %}<p class="text-sm text-slate-500">Esta empresa todavía no tiene ofertas publicadas.</p>{% endfor %}
-  </div>
- </section>
- <section class="card"><h2 class="h2">Equipo en RedPro</h2><div class="mt-3 divide-y divide-slate-100">{% for u in equipo %}{% call persona(u) %}<span class="chip">{{ u.cargo or 'Colaborador' }}</span>{% endcall %}{% else %}<p class="text-sm text-slate-500">Aún no hay personas registradas en esta empresa.</p>{% endfor %}</div></section>
-</div>
-{% endblock %}
+  {% endblock %}

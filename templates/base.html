@@ -1,39 +1,417 @@
-{% from "_ui.html" import logo %}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RedPro</title><script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
-<style type="text/tailwindcss">
-*{box-sizing:border-box}
-body{font-family:Figtree,system-ui,sans-serif;background:#F4F7FA;color:#17233B;-webkit-font-smoothing:antialiased}
-img{display:block}
-button,a{transition:all .18s ease}
-.hero{background:linear-gradient(135deg,#0E1B2E 0%,#123B54 55%,#0F766E 100%);color:#fff;position:relative;overflow:hidden}
-.card{@apply rounded-3xl bg-white p-6 ring-1 ring-slate-200/70 shadow-[0_1px_2px_rgba(14,27,46,.05),0_18px_38px_-22px_rgba(14,27,46,.24)]}
-.card-hover{@apply transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_30px_-18px_rgba(14,27,46,.38)]}
-.btn{@apply inline-flex items-center rounded-full bg-teal-600 px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600}
-.btn2{@apply inline-flex items-center rounded-full border border-teal-600 px-4 py-1.5 text-sm font-bold text-teal-700 transition hover:bg-teal-50}
-.btn3{@apply text-sm font-semibold text-rose-700 hover:underline}
-.inp{@apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/25}
-.chip{@apply inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800}
-.h2{@apply text-lg font-extrabold tracking-tight text-slate-900}
-.eyebrow{@apply text-xs font-bold uppercase tracking-[.18em] text-teal-700}
-.muted{@apply text-sm leading-relaxed text-slate-500}
-.avatar-photo{@apply shrink-0 rounded-full object-cover object-center ring-1 ring-slate-200}
-</style></head><body>
-{% if yo %}
-<header class="sticky top-0 z-20 bg-[#0E1B2E] shadow-lg">
- <nav class="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2.5 text-sm font-semibold text-slate-300">
-  <a href="/inicio" class="mr-5">{{ logo(true) }}</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/inicio">Inicio</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/red">Mi red</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/grafo">Grafo</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/empleos">Empleos</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/proyectos">Proyectos</a>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/analitica">Analítica</a>
-  <span class="flex-1"></span>
-  <a class="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white" href="/usuario/{{ yo.id }}">Mi perfil</a>
-  <a class="rounded-lg px-3 py-2 text-slate-400 hover:bg-white/10 hover:text-white" href="/salir">Salir</a>
- </nav></header>{% endif %}
-<main class="{{ 'mx-auto w-full max-w-7xl space-y-5 p-4 pt-6 md:p-6' if yo }}">
-{% for cat, m in get_flashed_messages(with_categories=true) %}
-<div class="rounded-xl px-4 py-3 text-sm font-semibold {{ 'bg-rose-50 text-rose-800 ring-1 ring-rose-200' if cat=='err' else 'bg-teal-50 text-teal-900 ring-1 ring-teal-200' }}" role="status">{{ m }}</div>{% endfor %}
-{% block c %}{% endblock %}</main></body></html>
+{{ markers de posición }}
+  <!doctype html>
+  <html lang="es">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RedPro - Portal de Empleo Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style type="text/tailwindcss">
+  @tailwind base;
+  @tailwind components;
+  @tailwind utilities;
+  :root{
+    --bg:linear-gradient(135deg,#0f0c29 0%,#1a1a2e 35%,#16213e 100%);
+    --card:rgba(255,255,255,.03);
+    --card2:rgba(255,255,255,.05);
+    --accent:linear-gradient(135deg,#38bdf8 0%,#8b5cf6 50%,#ec4899 100%);
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border-glow:rgba(56,189,248,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Space Grotesk',sans-serif}
+  html{scroll-behavior:smooth}
+  body{font-size:16px;background:{--bg};color:{--text};line-height:1.6;overflow-x:hidden}
+  img{display:block}
+  button,a{transition:all .2s cubic-bezier(.4,0,.2,1)}
+  button:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:4}
+  h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.2}
+  [role="success"][data-state="success"]{animation:checkIn .3s ease forwards}
+  @keyframes checkIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes counterUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+  @keyframes pulse-glow{0%,100%{opacity:1}50%{opacity:.5}}
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at 20% 20%,rgba(56,189,248,.15) 0%,transparent 51%),radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.15) 0%,transparent 51%);
+    pointer-events:none;z-index:0
+  }
+  body::after{
+    content:'';
+    position:fixed;top:-50%;right:-20%;width:500;height:500;
+    background:radial-gradient(circle,rgba(236,72,153,.2) 0%,transparent 70%);
+    pointer-events:none;z-index:0;opacity:.6
+  }
+  ::selection{background:rgba(56,189,248,.4);color:{--text}}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,.5)}
+  </style>
+  </head>
+  <body class="min-h-screen">
+  <div class="relative z-10 min-h-screen">
+  <header class="sticky top-0 z-50 bg-[var(--card)]/80 backdrop-blur-[100px] border-b border-[var(--border-glow)]/30 bg-white/02 transition-all dur-300" data-scroll>
+   <nav class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+     <a href="/inicio" class="flex items-center gap-2">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.5" class="transition-transform hover:rotate-3">
+       <rect x="4" y="2" width="16" height="4" rx="1">
+        <animate attributeName="rx" dur="2s" repeatCount="indefinite" values="1;0;1"/>
+        <animate attributeName="ry" dur="2s" repeatCount="indefinite" values="1;0;1"/>
+       </rect>
+       <line x1="4" y2="4" x2="20" y2="4"></line>
+      </svg>
+      <span class="text-xl font-bold text-[var(--text)]">RedPro</span>
+     </a>
+     <button class="md:hidden btn-icon" aria-label="Menú">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+       <line x1="3" y1="6" x2="21" y2="6"/>
+       <line x1="3" y2="12" x2="21" y2="12"/>
+       <line x1="3" y2="18" x2="21" y2="18"/>
+      </svg>
+     </button>
+    </div>
+    <ul class="flex items-center gap-8 md:gap-10 text-slate-300 font-medium">
+     <li><a href="/inicio" class="relative hover:text-[var(--text)] after:absolute after:block after:w-0 after:h-0.5 after:left-0 after:-bottom-1 after:bg-[var(--accent)] after:transition-w-300 after:duration-300 hover:after:w-full after:hover:text-[var(--text)]">Inicio</a></li>
+     <li><a href="/empleos" class="relative hover:text-[var(--text)] after:absolute after:block after:w-0 after:h-0.5 after:left-0 after:-bottom-1 after:bg-[var(--accent)] after:transition-w-300 after:duration-300 hover:after:w-full after:hover:text-[var(--text)]">Buscar Empleos</a></li>
+     <li><a href="/para-empresas" class="relative hover:text-[var(--text)] after:absolute after:block after:w-0 after:h-0.5 after:left-0 after:-bottom-1 after:bg-[var(--accent)] after:transition-w-300 after:duration-300 hover:after:w-full after:hover:text-[var(--text)]">Para Empresas</a></li>
+     <li><a href="/recursos" class="relative hover:text-[var(--text)] after:absolute after:block after:w-0 after:h-0.5 after:left-0 after:-bottom-1 after:bg-[var(--accent)] after:transition-w-300 after:duration-300 hover:after:w-full after:hover:text-[var(--text)]">Recursos</a></li>
+    </ul>
+    <div class="flex items-center gap-3 md:gap-4">
+     <a href="/registro" class="btn btn2 rounded-full text-sm font-semibold">Registrarse</a>
+     <a href="/login" class="btn btn3 rounded-full text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white">Acceder</a>
+    </div>
+   </nav>
+  </header>
+  <main class="mx-auto max-w-7xl py-12 px-4 md:py-24">
+  <section class="py-12 md:py-20 border-y border-[var(--border-glow)]/50 md:border-y md:pb-24">
+   <div class="mx-auto max-w-7xl grid lg:grid-cols-[[~~200px,_1fr,_200px]] gap-6 items-start">
+    <!-- Sidebar Izquierdo -->
+    <aside class="lg:sticky lg:top-20 space-y-4">
+     <section class="rounded-2xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.3), rgba(139,92,246,0.3)) 1">
+      <div class="p-6">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="21"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y2="21" x2="12" y2="1"/><line x1="5" y2="5" x2="19" y2="5"/></svg>
+        </div>
+        <div>
+         <h2 class="font-extrabold text-lg" style="font-family:'Space Grotesk',sans-serif;">Bienvenido</h2>
+         <p class="text-slate-400 text-sm">Conecta con oportunidades que transforman tu carrera</p>
+        </div>
+       </div>
+       <hr class="my-6 border-border-glass"/>
+       <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-400">Contactos</span><span class="font-medium text-[var(--text)]" id="contador-contactos">Cargando...</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Postulaciones</span><span class="font-medium text-[var(--text)]" id="contador-postulaciones">Cargando...</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Habilidades</span><span class="font-medium text-[var(--text)]" id="contador-habilidades">Cargando...</span></div>
+       </div>
+      </div>
+     </section>
+    </aside>
+    <!-- Contenido Principal -->
+    <main class="lg:col-span-2 space-y-8">
+     <!-- Hero Principal -->
+     <section class="rounded-3xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)) 1">
+      <div class="relative h-[600px] md:h-[700px] bg-gradient-to-br from-primary-500/10 via-accent-400/10 to-purple-600/10 overflow-hidden">
+       <!-- Partículas de fondo -->
+       <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-1/3 left-1/4 w-64 h-64 rounded-full bg-primary-500/20 animate-float" style="animation-duration:8s;animation-timing-function:ease-in-out"></div>
+        <div class="absolute bottom-1/4 right-1/5 w-80 h-80 rounded-full bg-accent-500/20 animate-float" style="animation-duration:10s;animation-timing-function:ease-in-out"></div>
+        <div class="absolute top-2/3 right-1/3 w-96 h-96 rounded-full bg-purple-500/20 animate-float" style="animation-duration:12s;animation-timing-function:ease-in-out"></div>
+       </div>
+       <!-- Tarjeta de datos clave -->
+       <div class="absolute top-0 right-0 p-6 md:p-10">
+        <div class="grid grid-cols-3 gap-4">
+         <div>
+         <div class="odometer" data-target="38175" style="font-size:2rem;color:#fff;">0</div>
+         <div class="text-xs text-slate-300">Empleos Activos</div>
+         </div>
+        <div>
+         <div class="odometer" data-target="500" style="font-size:2rem;color:#fff;">0</div>
+         <div class="text-xs text-slate-300">Empresas</div>
+         </div>
+        </div>
+        <div>
+         <div class="odometer" data-target="15000" style="font-size:2rem;color:#fff;">0</div>
+         <div class="text-xs text-slate-300">Candidatos</div>
+        </div>
+       </div>
+      </div>
+      <div class="relative h-full flex flex-col justify-between p-8 md:p-12">
+       <div>
+        <p class="text-sm font-bold uppercase tracking-[.2em] text-slate-300 mb-2">Conecta con tu próximo gran desafío</p>
+        <h1 class="text-5xl md:text-6xl font-extrabold leading-tight mb-4" style="font-family:'Space Grotesk',sans-serif;">Encuentra tu próximo gran desafío</h1>
+        <p class="text-lg text-slate-300 max-w-2xl">Explora ofertas conectadas con tus habilidades y descubre quién de tu red ya está cerca. Únete a miles de profesionales que ya encontraron su oportunidad ideal.</p>
+       </div>
+       <div class="relative inset-0 flex items-end">
+        <form class="w-full max-w-2xl bg-[var(--card2)]/50 backdrop-blur rounded-3xl p-6 md:p-8 border border-[var(--border-glow)]/20">
+         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <input type="text" placeholder="Palabras clave, cargo, empresa" class="input-glass rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);">
+          <input type="text" placeholder="Cargo o rol" class="input-glass rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+          <input type="text" placeholder="Ubicación" class="input-glass rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]">
+          <button class="btn btn-primary rounded-xl px-6 py-3 text-sm font-semibold transition-all flex items-center gap-2">
+           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+           Buscar Ofertas
+          </button>
+         </div>
+        </form>
+       </div>
+      </div>
+     </section>
+     <!-- Sección de Categorías -->
+     <section class="py-12 md:py-16 bg-[var(--card)]/30 backdrop-blur rounded-3xl border border-[var(--border-glow)]/20">
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+       <a href="/empleos/tecnologia" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#38bdf8,#06b6d4)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><line x1="3" y1="3" x2="21" y2="21"/><line x1="21" y1="3" x2="3" y2="21"/><polyline points="7.5 15 15 7.5 21 15"/><polyline points="7.5 9 15 9 21 15"/></svg>
+         <h3 class="text-sm font-medium text-white">Tecnología & IT</h3>
+         <p class="text-xs text-white/80">1,247 vacantes</p>
+        </div>
+       </a>
+       <a href="/empleos/marketing" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#8b5cf6,#d946ef)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 3v18h18"/><rect x=3 y=3 width=18 height=18 rx=2"/><path d="M3 9h18"/><path d="M9 21h6"/><path d="M3 15h6"/></svg>
+         <h3 class="text-sm font-medium text-white">Marketing & Ventas</h3>
+         <p class="text-xs text-white/80">892 vacantes</p>
+        </div>
+       </a>
+       <a href="/empleos/finanzas" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#d946ef,#ec4899)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><line x1="3" y1="4" x2="21" y2="4"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="11" y1="12" x2="15" y2="12"/><line x1="15" y1="16" x2="21" y2="16"/><path d="M3 3v18h18"/><path d="M3 9h18"/></svg>
+         <h3 class="text-sm font-medium text-white">Finanzas</h3>
+         <p class="text-xs text-white/80">654 vacantes</p>
+        </div>
+       </a>
+       <a href="/empleos/ingenieria" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#ec4899,#06b6d4)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="9" y="9" width="13" height="13" rx="2"/><line x1="17" y1="2" x2="17" y2="15"/><line x1="12" y1="17" x2="22" y2="17"/><line x1="18" y1="12" x2="18" y2="22"/></svg>
+         <h3 class="text-sm font-medium text-white">Ingeniería</h3>
+         <p class="text-xs text-white/80">532 vacantes</p>
+        </div>
+       </a>
+       <a href="/empleos/operaciones" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#06b6d4,#38bdf8)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 22h.01"/><path d="M18 6l6-6m-6 6l6 6M6 6l6 6m-6-6l6-6"/></svg>
+         <h3 class="text-sm font-medium text-white">Operaciones</h3>
+         <p class="text-xs text-white/80">311 vacantes</p>
+        </div>
+       </a>
+       <a href="/empleos/recursos" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
+        <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#38bdf8,#8b5cf6)"/>
+        <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="21"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y2="21" x2="12" y2="1"/><line x1="5" y2="5" x2="19" y2="5"/></svg>
+         <h3 class="text-sm font-medium text-white">Recursos Humanos</h3>
+         <p class="text-xs text-white/80">219 vacantes</p>
+        </div>
+       </a>
+      </div>
+     </section>
+     <!-- Sección de Empleos Destacados -->
+     <section class="py-12 md:py-16">
+      <div class="grid lg:grid-cols-2 gap-8">
+       <!-- Columna Izquierda: Empleos Destacados -->
+       <div class="space-y-6">
+        <h2 class="text-2xl md:text-3xl font-extrabold mb-4" style="font-family:'Space Grotesk',sans-serif;">Ofertas Destacadas</h2>
+        <p class="text-slate-400 text-sm mb-6">Las mejores oportunidades conectadas con tu perfil y red</p>
+        <!-- Tarjeta de oferta -->
+        <article class="rounded-2xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)) 1">
+         <div class="relative p-6 md:p-8">
+          <div class="flex items-start gap-4">
+           <!-- Logo/Empresa -->
+           <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center flex-shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3v18h18"/></svg>
+           </div>
+           <div class="min-w-0 flex-1">
+            <h3 class="font-extrabold text-lg hover:text-[var(--accent)] transition-colors">Desarrollador Full Stack</h3>
+            <p class="text-sm text-slate-400 line-clamp-2">Empresa tecnológica en crecimiento busca talento full stack para proyecto innovador...</p>
+           </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+           <div class="flex items-center gap-2">
+            <span class="chip rounded-full bg-white/20 text-sm text-white px-2.5 py-0.5">Full-time</span>
+            <span class="chip rounded-full bg-white/20 text-sm text-white px-2.5 py-0.5">Remoto</span>
+           </div>
+           <div>
+            <span class="text-sm text-slate-400">📍 Barcelona, ES</span>
+            <span class="text-sm text-slate-400">·</span>
+            <span class="text-sm font-medium">$45k - $65k</span>
+           </div>
+          </div>
+          <div class="mt-4 flex gap-2">
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">Python</span>
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">JavaScript</span>
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">SQL</span>
+          </div>
+          <a href="/empleo/1" class="mt-4 inline-block text-sm font-medium text-[var(--accent)] hover:underline">Ver oferta completa</a>
+         </div>
+        </article>
+        <!-- Segunda tarjeta -->
+        <article class="rounded-2xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)) 1">
+         <div class="relative p-6 md:p-8">
+          <div class="flex items-start gap-4">
+           <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-accent-500 to-accent-700 flex items-center justify-center flex-shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 3v18h18"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+           </div>
+           <div class="min-w-0 flex-1">
+            <h3 class="font-extrabold text-lg hover:text-[var(--accent)] transition-colors">Analista de Datos Senior</h3>
+            <p class="text-sm text-slate-400 line-clamp-2">Empresa de analítica busca perfil senior para equipo de BI y machine learning...</p>
+           </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+           <div class="flex items-center gap-2">
+            <span class="chip rounded-full bg-white/20 text-sm text-white px-2.5 py-0.5">Híbrido</span>
+            <span class="chip rounded-full bg-white/20 text-sm text-white px-2.5 py-0.5">Seguridad Social</span>
+           </div>
+           <div>
+            <span class="text-sm text-slate-400">📍 Madrid, ES</span>
+            <span class="text-sm text-slate-400">·</span>
+            <span class="text-sm font-medium">$55k - $75k</span>
+           </div>
+          </div>
+          <div class="mt-4 flex gap-2">
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">Python</span>
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">Machine Learning</span>
+           <span class="chip rounded-full bg-white/15 text-xs font-medium text-white px-2 py-0.5">AWS</span>
+          </div>
+          <a href="/empleo/2" class="mt-4 inline-block text-sm font-medium text-[var(--accent)] hover:underline">Ver oferta completa</a>
+         </div>
+        </article>
+       </div>
+       <!-- Columna Derecha: Estadísticas y Social -->
+       <aside class="space-y-6">
+        <!-- Estadísticas Animadas -->
+        <div class="rounded-2xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)) 1">
+         <div class="p-6 md:p-8">
+          <h2 class="text-xl font-bold mb-6" style="font-family:'Space Grotesk',sans-serif;">Estadísticas en Tiempo Real</h2>
+          <div class="grid grid-cols-3 gap-4">
+           <div>
+           <div class="odometer" data-target="1247" style="font-size:2rem;color:#fff;">0</div>
+           <div class="text-xs text-slate-300">Ofertas Activas</div>
+           </div>
+          <div>
+           <div class="odometer" data-target="892" style="font-size:2rem;color:#fff;">0</div>
+           <div class="text-xs text-slate-300">Postulaciones Hoy</div>
+          </div>
+         <div>
+          <div class="odometer" data-target="3842" style="font-size:2rem;color:#fff;">0</div>
+          <div class="text-xs text-slate-300">Candidatos Conectados</div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <!-- Testimonios en Carrusel -->
+      <div class="rounded-2xl overflow-hidden border-glow" style="border-image: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)) 1">
+       <div class="p-6 md:p-8">
+        <h2 class="text-xl font-bold mb-6" style="font-family:'Space Grotesk',sans-serif;">Testimonios</h2>
+        <div class="space-y-4">
+         <article class="flex items-start gap-4 rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/20">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center flex-shrink-0">
+           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="21"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y2="21" x2="12" y2="1"/><line x1="5" y2="5" x2="19" y2="5"/></svg>
+          </div>
+          <div>
+           <p class="text-slate-300 mb-1">"RedPro me conectó con mi trabajo soñado en 2 semanas. La red de contactos es invaluable."</p>
+           <p class="text-xs text-slate-500">- María G., Desarrolladora</p>
+          </article>
+          <article class="flex items-start gap-4 rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/20">
+           <div class="w-12 h-12 rounded-full bg-gradient-to-br from-accent-500 to-accent-700 flex items-center justify-center flex-shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="21"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y2="21" x2="12" y2="1"/><line x1="5" y2="5" x2="19" y2="5"/></svg>
+           </div>
+           <div>
+            <p class="text-slate-300 mb-1">"Las herramientas de compatibilidad ayudaron a encontrar exactamente lo que buscaba."</p>
+            <p class="text-xs text-slate-500">- Carlos M., Data Scientist</p>
+           </div>
+          </article>
+         </div>
+        </div>
+       </div>
+      </aside>
+     </section>
+    </main>
+   </div>
+  </section>
+  <!-- Footer -->
+  <footer class="py-12 md:py-16 bg-[var(--card)]/50 backdrop-blur border-t border-[var(--border-glow)]/20">
+   <div class="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8">
+    <div>
+     <h4 class="font-bold text-lg mb-4" style="font-family:'Space Grotesk',sans-serif;">RedPro</h4>
+     <p class="text-slate-400 text-sm">Conectando talento con oportunidades desde 2024</p>
+     <div class="mt-6">
+      <span class="text-slate-500 text-xs">© 2024 RedPro. Todos los derechos reservados.</span>
+     </div>
+    </div>
+    <nav>
+     <ul class="flex flex-col md:flex-row gap-6">
+      <li><a href="#!" class="text-slate-400 hover:text-[var(--text)] text-sm">Términos de Servicio</a></li>
+      <li><a href="#!" class="text-slate-400 hover:text-[var(--text)] text-sm">Privacidad</a></li>
+      <li><a href="#!" class="text-slate-400 hover:text-[var(--text)] text-sm">Cookies</a></li>
+      <li><a href="#!" class="text-slate-400 hover:text-[var(--text)] text-sm">Ayuda</a></li>
+     </ul>
+    </nav>
+    <div class="mt-6 flex gap-3">
+     <a href="#!" class="btn btn2 rounded-full px-4 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l6 6L15 9M5 15l6-6L15 15"/></svg>
+      Redes Sociales
+     </a>
+    </div>
+   </div>
+  </footer>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function(){
+   // Inicializar odómetros
+   const olElements = document.querySelectorAll('.odometer');
+   olElements.forEach(el => { new Odometer({ el: el, format: '(,d).dd', theme: 'default' }); });
+   
+   // Efecto scroll para header
+   let lastScroll = 0;
+   const header = document.querySelector('header');
+   window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+    if (currentScroll > 100) {
+     header.setAttribute('data-scroll', 'fixed');
+    } else {
+     header.removeAttribute('data-scroll');
+    }
+    lastScroll = currentScroll;
+   });
+   
+   // Micro-animaciones en chips
+   const chips = document.querySelectorAll('.chip');
+   chips.forEach(chip => {
+    chip.addEventListener('mouseenter', () => {
+     chip.style.transform = 'translateY(-2px) scale(1.05)';
+     chip.style.transition = 'all .2s ease';
+    });
+    chip.addEventListener('mouseleave', () => {
+     chip.style.transform = 'translateY(0) scale(1)';
+    });
+   });
+   
+   // Parallax sutil en elementos del hero
+   const hero = document.querySelector('.hero-section');
+   if (hero) {
+    document.addEventListener('mousemove', (e) => {
+     const rect = hero.getBoundingClientRect();
+     const x = e.clientX - rect.left;
+     const y = e.clientY - rect.top;
+     const centerX = rect.width / 2;
+     const centerY = rect.height / 2;
+     const deltaX = (x - centerX) / 50;
+     const deltaY = (y - centerY) / 50;
+     hero.style.transform = `perspective(1000px) rotateX(${deltaY}deg) rotateY(${deltaX}deg)`;
+    });
+   }
+  });
+  </script>
+  </body>
+  </html>

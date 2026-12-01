@@ -1,17 +1,26 @@
-"""Carga los datos de ejemplo en Neo4j.  Uso: python init_db.py
-Variables opcionales: NEO4J_URI, NEO4J_USER, NEO4J_PASS"""
-import os
-from neo4j import GraphDatabase
-from werkzeug.security import generate_password_hash
+"""Inicializa la base de datos PostgreSQL ejecutando esquema, lógica programable y seed.
+Uso: python init_db.py
+Variable de entorno: DATABASE_URL (por defecto postgresql://redpro:redpro@localhost:5432/redpro)
+"""
+from pathlib import Path
+from db import get_conn
 
-d = GraphDatabase.driver(os.getenv("NEO4J_URI", "bolt://localhost:7687"),
-                         auth=(os.getenv("NEO4J_USER", "neo4j"), os.getenv("NEO4J_PASS", "12345678")))
-with d.session() as s:
-    # borra solo los nodos de esta app (no toca otras bases de datos tuyas)
-    s.run("MATCH (n) WHERE n:Usuario OR n:Empresa OR n:Habilidad OR n:Proyecto OR n:Oferta OR n:Publicacion OR n:Comunidad DETACH DELETE n").consume()
-    texto = "\n".join(l for l in open("seed.cypher", encoding="utf-8").read().splitlines() if not l.strip().startswith("//"))
-    clave = generate_password_hash("demo123")
-    for sentencia in texto.split(";\n"):
-        if sentencia.strip().strip(";"):
-            s.run(sentencia.strip().strip(";"), clave=clave).consume()
-print("Listo. Entra con valentina@demo.com / demo123")
+SQL_FILES = [
+    Path("sql/01_schema.sql"),
+    Path("sql/02_programable.sql"),
+    Path("sql/03_seed.sql"),
+]
+
+
+def run_init():
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            for path in SQL_FILES:
+                print(f"Ejecutando {path}...")
+                cur.execute(path.read_text(encoding="utf-8"))
+        conn.commit()
+    print("Listo. Base de datos PostgreSQL inicializada. Entra con valentina@demo.com / demo123")
+
+
+if __name__ == "__main__":
+    run_init()
