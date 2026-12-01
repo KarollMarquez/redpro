@@ -8,10 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style type="text/tailwindcss">
-  @tailwind base;
-  @tailwind components;
-  @tailwind utilities;
+  <style>
   :root{
     --bg:linear-gradient(135deg,#0f0c29 0%,#1a1a2e 35%,#16213e 100%);
     --card:rgba(255,255,255,.03);
@@ -23,7 +20,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Space Grotesk',sans-serif}
   html{scroll-behavior:smooth}
-  body{font-size:16px;background:{--bg};color:{--text};line-height:1.6;overflow-x:hidden}
+  body{font-size:16px;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
   img{display:block}
   button,a{transition:all .2s cubic-bezier(.4,0,.2,1)}
   button:focus-visible,a:focus-visible{outline:2px solid #38bdf8;outline-offset:4}
@@ -41,14 +38,14 @@
   }
   body::after{
     content:'';
-    position:fixed;top:-50%;right:-20%;width:500;height:500;
+    position:fixed;top:-50%;right:-20%;width:500px;height:500px;
     background:radial-gradient(circle,rgba(236,72,153,.2) 0%,transparent 70%);
     pointer-events:none;z-index:0;opacity:.6
   }
-  ::selection{background:rgba(56,189,248,.4);color:{--text}}
+  ::selection{background:rgba(56,189,248,.4);color:var(--text)}
   ::-webkit-scrollbar{width:8px;height:8px}
   ::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
-  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
   ::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,.5)}
   </style>
   </head>
@@ -176,7 +173,7 @@
        <a href="/empleos/marketing" class="group relative rounded-xl p-4 md:p-6 border border-[var(--border-glow)]/30 hover:border-[var(--accent)] transition-all duration-300 overflow-hidden">
         <div class="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background:linear-gradient(135deg,#8b5cf6,#d946ef)"/>
         <div class="flex flex-col h-10 flex-1 items-center justify-center gap-2">
-         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 3v18h18"/><rect x=3 y=3 width=18 height=18 rx=2"/><path d="M3 9h18"/><path d="M9 21h6"/><path d="M3 15h6"/></svg>
+         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M3 3v18h18"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21h6"/><path d="M3 15h6"/></svg>
          <h3 class="text-sm font-medium text-white">Marketing & Ventas</h3>
          <p class="text-xs text-white/80">892 vacantes</p>
         </div>
@@ -367,9 +364,22 @@
   <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
   <script>
   document.addEventListener('DOMContentLoaded', function(){
-   // Inicializar odómetros
-   const olElements = document.querySelectorAll('.odometer');
-   olElements.forEach(el => { new Odometer({ el: el, format: '(,d).dd', theme: 'default' }); });
+   document.querySelectorAll('.odometer').forEach(counter => {
+    const target = Number(counter.dataset.target);
+    if (!Number.isFinite(target)) {
+     console.error('Odómetro sin un data-target numérico.', counter);
+     return;
+    }
+
+    const start = performance.now();
+    const duration = 1200;
+    const update = now => {
+     const progress = Math.min((now - start) / duration, 1);
+     counter.textContent = Math.floor(target * progress).toLocaleString();
+     if (progress < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+   });
    
    // Efecto scroll para header
    let lastScroll = 0;
