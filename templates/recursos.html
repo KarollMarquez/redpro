@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block c %}
+<section class="hero rounded-3xl border-glass p-8 md:p-12">
+ <p class="text-sm font-bold uppercase tracking-[.2em] text-primary">Recursos</p>
+ <h1 class="mt-3 max-w-3xl text-4xl font-extrabold md:text-5xl">Herramientas para avanzar en tu red profesional.</h1>
+ <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">Explora oportunidades, proyectos y conexiones. Las secciones de la plataforma requieren iniciar sesión.</p>
+ <div class="mt-8 flex flex-wrap gap-3">
+  {% if session.get('uid') %}
+  <a href="/inicio" class="btn rounded-full px-6 py-3 font-bold">Ir a mi inicio</a>
+  {% else %}
+  <a href="/login?modo=registro" class="btn rounded-full px-6 py-3 font-bold">Crear una cuenta</a>
+  <a href="/login" class="btn2 rounded-full px-6 py-3 font-bold">Iniciar sesión</a>
+  {% endif %}
+ </div>
+</section>
+
+<section class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+ <a href="/empleos" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Empleo</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Buscar oportunidades</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Consulta vacantes y revisa su compatibilidad con tus habilidades y conexiones.</p>
+ </a>
+ <a href="/proyectos" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Colaboración</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Explorar proyectos</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Descubre proyectos, sus tecnologías y las personas que participan.</p>
+ </a>
+ <a href="/red" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Contactos</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Ver mi red</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Encuentra profesionales, contactos compartidos y caminos para conectar.</p>
+ </a>
+ <a href="/analitica" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Datos</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Analizar la comunidad</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Consulta tendencias de habilidades, ofertas, proyectos y conexiones.</p>
+ </a>
+ <a href="/grafo" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Visualización</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Explorar el grafo</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Visualiza las relaciones entre personas, empresas, habilidades y oportunidades.</p>
+ </a>
+ <a href="/api/health" class="group rounded-2xl border-glass p-6 transition-colors hover:border-primary" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">Desarrolladores</p>
+  <h2 class="mt-3 text-xl font-extrabold group-hover:text-primary">Estado de la API</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Comprueba el estado del servicio y su conexión con PostgreSQL.</p>
+ </a>
+</section>
+{% endblock %}

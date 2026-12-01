@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block c %}
+<section class="hero rounded-3xl border-glass p-8 md:p-12">
+ <p class="text-sm font-bold uppercase tracking-[.2em] text-primary">Para empresas</p>
+ <h1 class="mt-3 max-w-3xl text-4xl font-extrabold md:text-5xl">Conecta tus oportunidades con el talento de la red.</h1>
+ <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">Publica vacantes, define las habilidades que necesitas y acerca tu empresa a profesionales y proyectos de la comunidad.</p>
+ <div class="mt-8 flex flex-wrap gap-3">
+  {% if session.get('uid') %}
+  <a href="/empleos" class="btn rounded-full px-6 py-3 font-bold">Publicar una vacante</a>
+  {% else %}
+  <a href="/login?modo=registro" class="btn rounded-full px-6 py-3 font-bold">Crear una cuenta</a>
+  <a href="/login" class="btn2 rounded-full px-6 py-3 font-bold">Ya tengo una cuenta</a>
+  {% endif %}
+ </div>
+</section>
+
+<section class="mt-8 grid gap-5 md:grid-cols-3">
+ <article class="rounded-2xl border-glass p-6" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">01 · Oportunidades</p>
+  <h2 class="mt-3 text-xl font-extrabold">Publica vacantes</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Crea ofertas vinculadas a una empresa y añade las habilidades que buscas para que los requisitos queden claros.</p>
+ </article>
+ <article class="rounded-2xl border-glass p-6" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">02 · Compatibilidad</p>
+  <h2 class="mt-3 text-xl font-extrabold">Destaca las habilidades</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Las ofertas pueden compararse con las habilidades profesionales y las conexiones existentes en RedPro.</p>
+ </article>
+ <article class="rounded-2xl border-glass p-6" style="background: var(--card2);">
+  <p class="text-sm font-bold uppercase tracking-wider text-primary">03 · Comunidad</p>
+  <h2 class="mt-3 text-xl font-extrabold">Construye tu presencia</h2>
+  <p class="mt-2 leading-relaxed text-slate-400">Conecta la actividad de tu empresa con perfiles y proyectos que comparten intereses y experiencia.</p>
+ </article>
+</section>
+
+<section class="mt-8 rounded-2xl border-glass p-6 md:p-8" style="background: var(--card2);">
+ <div class="flex flex-wrap items-center justify-between gap-5">
+  <div>
+   <h2 class="text-2xl font-extrabold">¿Listo para publicar una oportunidad?</h2>
+   <p class="mt-2 text-slate-400">Inicia sesión y abre la sección de empleos para comenzar.</p>
+  </div>
+  <a href="{{ '/empleos' if session.get('uid') else '/login?modo=registro' }}" class="btn rounded-full px-6 py-3 font-bold">
+   {{ 'Ir a empleos' if session.get('uid') else 'Registrarme' }}
+  </a>
+ </div>
+</section>
+{% endblock %}

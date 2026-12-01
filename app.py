@@ -342,6 +342,16 @@ def entrada():
     return render_template("landing.html")
 
 
+@app.route("/para-empresas")
+def pagina_empresas():
+    return render_template("para_empresas.html")
+
+
+@app.route("/recursos")
+def pagina_recursos():
+    return render_template("recursos.html")
+
+
 @app.route("/login")
 def pagina_login():
     if "uid" in session:
