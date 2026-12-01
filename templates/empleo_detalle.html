@@ -6,7 +6,7 @@
 
   <!-- Offer Header -->
   <section class="rounded-2xl overflow-hidden border-glass mt-4 mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
-   <div class="flex flex-wrap items-start justify-between gap-5 p-6 md:p-8 border-b border-slate-200">
+   <div class="flex flex-wrap items-start justify-between gap-5 p-6 md:p-8 border-b border-white/10">
     <div>
      <p class="eyebrow text-primary">Oferta de empleo</p>
      <h1 class="text-3xl font-extrabold text-[var(--text)]">{{ o.titulo }}</h1>
@@ -36,7 +36,7 @@
     <h2 class="text-2xl font-bold mb-3">Sobre el cargo</h2>
     <p class="mt-3 whitespace-pre-line leading-relaxed text-slate-300">{{ o.descripcion or 'La empresa no ha agregado una descripción todavía.' }}</p>
     {% if o.conexiones %}
-    <div class="mt-8 border-t border-slate-200 pt-5">
+    <div class="mt-8 border-t border-white/10 pt-5">
      <h2 class="text-2xl font-bold mb-3">Conexiones tuyas en esta empresa</h2>
      <div class="mt-3 flex flex-wrap gap-4">
       {% for c in o.conexiones %}
@@ -46,30 +46,30 @@
     </div>
     {% endif %}
     {% if o.empresa_desc %}
-    <div class="mt-8 border-t border-slate-200 pt-5">
+    <div class="mt-8 border-t border-white/10 pt-5">
      <h2 class="text-2xl font-bold mb-3">Sobre {{ o.empresa }}</h2>
      <p class="mt-2 text-sm leading-relaxed text-slate-400">{{ o.empresa_desc }}</p>
     </div>
     {% endif %}
     {% if o.ruta and o.ruta|length > 1 %}
-    <div class="mt-8 border-t border-slate-200 pt-5">
+    <div class="mt-8 border-t border-white/10 pt-5">
      <h2 class="text-2xl font-bold mb-3">Tu camino hasta {{ o.empresa }}</h2>
      <p class="text-sm text-slate-400">Calculado por algoritmo: {{ o.ruta|length - 1 }} salto{{ '' if o.ruta|length == 2 else 's' }}.</p>
      <div class="mt-3 flex flex-wrap items-center gap-2">
       {% for s in o.ruta %}
        {% if s.rel %}<span class="text-xs font-bold text-primary">— {{ s.rel|lower|replace('_',' ') }} →</span>{% endif %}
-       <span class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold shadow-sm {{ {'u':'text-teal-900','e':'text-amber-900','p':'text-emerald-900','o':'text-rose-900'}[s.t] }}">{{ s.n }}</span>
+       <span class="rounded-xl border border-white/10 bg-slate-800 px-3 py-2 text-sm font-bold {{ {'u':'text-teal-300','e':'text-amber-300','p':'text-emerald-300','o':'text-rose-300'}[s.t] }}">{{ s.n }}</span>
       {% endfor %}
      </div>
     </div>
     {% endif %}
     {% if o.parecidas %}
-    <div class="mt-8 border-t border-slate-200 pt-5">
+    <div class="mt-8 border-t border-white/10 pt-5">
      <h2 class="text-2xl font-bold mb-3">Ofertas parecidas</h2>
      <p class="text-sm text-slate-400 muted">Comparten habilidades requeridas con esta oferta.</p>
      <div class="mt-3 grid gap-3 sm:grid-cols-3">
       {% for p in o.parecidas %}
-      <a href="/empleo/{{ p.id }}" class="rounded-xl border border-slate-200 p-3 hover:border-primary transition-colors">
+      <a href="/empleo/{{ p.id }}" class="rounded-xl border border-white/10 p-3 hover:border-primary transition-colors">
        <p class="text-sm font-bold">{{ p.titulo }}</p>
        <p class="text-xs text-slate-400">{{ p.empresa }} · {{ p.en_comun }} habilidad{{ '' if p.en_comun==1 else 'es' }} en común</p>
       </a>
@@ -90,7 +90,7 @@
     <h2 class="text-xl font-bold mb-4">Habilidades buscadas</h2>
     <div class="mt-3 flex flex-wrap gap-2">
      {% for h in o.hab %}
-     <span class="chip rounded-full {{ 'bg-primary-700 text-white' if h.tengo else 'bg-white text-slate-500' }} text-xs font-medium px-2 py-0.5">{{ h.nombre }}{% if h.tengo %} · {{ h.nivel or 'Coincide' }}{% endif %}</span>
+     <span class="chip rounded-full {{ 'bg-primary-700 text-white' if h.tengo else 'bg-card text-slate-300' }} text-xs font-medium px-2 py-0.5">{{ h.nombre }}{% if h.tengo %} · {{ h.nivel or 'Coincide' }}{% endif %}</span>
      {% endfor %}
     </div>
     <a href="/empresa/{{ o.empresa_id }}" class="mt-6 inline-flex text-sm font-bold text-primary hover:text-primary-400 transition-colors">Conocer la empresa →</a>

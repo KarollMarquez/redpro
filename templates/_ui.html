@@ -1,4 +1,12 @@
-{% macro avatar(n, big=false, id=0, kind='user') %}{% if kind == 'user' and id %}<img src="https://i.pravatar.cc/240?img={{ ((id|int - 1) % 70) + 1 }}" alt="Foto de {{ n }}" loading="lazy" class="avatar-photo {{ 'h-24 w-24 -mt-12 ring-4 ring-white' if big else 'h-11 w-11' }}">{% else %}<div class="flex shrink-0 items-center justify-center rounded-full font-extrabold text-white {{ 'h-24 w-24 text-3xl -mt-12 ring-4 ring-white' if big else 'h-11 w-11' }}" style="background:hsl({{ (n|length*47)%360 }},45%,38%)">{{ n.split()[0][0] }}{{ n.split()[1][0] if n.split()|length>1 }}</div>{% endif %}{% endmacro %}
+{% macro avatar(n, big=false, id=0, kind='user') -%}
+{# Demo seed IDs 1-40 alternate women and men; unknown IDs use initials instead of guessing. #}
+{% if kind == 'user' and id and id|int <= 40 %}
+  {% set photo_gender = 'women' if id|int is odd else 'men' %}
+  <img src="https://randomuser.me/api/portraits/{{ photo_gender }}/{{ (id|int - 1) % 100 }}.jpg" alt="Foto de {{ n }}" loading="lazy" class="avatar-photo {{ 'avatar-photo-large h-24 w-24 ring-4 ring-slate-900' if big else 'h-11 w-11' }}">
+{% else %}
+  <div class="flex shrink-0 items-center justify-center rounded-full font-extrabold text-white {{ 'h-24 w-24 text-3xl ring-4 ring-slate-900' if big else 'h-11 w-11' }}" style="background:hsl({{ (n|length*47)%360 }},45%,38%)">{{ n.split()[0][0] }}{{ n.split()[1][0] if n.split()|length>1 }}</div>
+{% endif %}
+{%- endmacro %}
 {% macro persona(p) %}<div class="flex items-center gap-3 py-2.5">{{ avatar(p.nombre, false, p.id|default(0)) }}
 <div class="min-w-0 flex-1"><a href="/usuario/{{ p.id }}" class="font-bold hover:underline">{{ p.nombre }}</a>
 <p class="break-words text-xs leading-5 text-stone-500">{{ p.titular or '' }}</p>{% if caller %}<div class="mt-1">{{ caller() }}</div>{% endif %}</div></div>{% endmacro %}

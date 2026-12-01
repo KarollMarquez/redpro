@@ -16,11 +16,11 @@
      <div class="flex items-start gap-4 p-5 md:p-6">
       <!-- Empresa/Logo -->
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center flex-shrink-0">
-       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3v18h18"/></svg>
+       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16M7 11h2m6 0h2m-10 4h2m6 0h2"/></svg>
       </div>
       <div class="min-w-0 flex-1 pt-1">
        <h2 class="text-xl font-extrabold line-clamp-2 hover:text-primary transition-colors">{{ o.titulo }}</h2>
-       <p class="text-sm text-stone-600 line-clamp-2">Empresa: {{ o.empresa }}</p>
+       <p class="text-sm text-slate-300 line-clamp-2">Empresa: {{ o.empresa }}</p>
        {% if o.conocidos %}<p class="text-xs font-medium text-primary">Conoces a {{ o.conocidos }} persona{{ 's' if o.conocidos>1 }} ahí</p>{% endif %}
       </div>
      </div>
@@ -28,11 +28,11 @@
       <div class="flex flex-wrap gap-2 mb-3">
        <span class="chip rounded-full bg-primary/10 text-sm text-primary px-2.5 py-1.5">Modalidad: {{ o.modalidad or 'No especificada' }}</span>
        <span class="chip rounded-full bg-primary/10 text-sm text-primary px-2.5 py-1.5">·</span>
-       <span class="text-sm text-slate-500">Ciudad: {{ o.ciudad or 'Colombia' }}</span>
+       <span class="text-sm text-slate-400">Ciudad: {{ o.ciudad or 'Colombia' }}</span>
        <span class="chip rounded-full bg-primary/10 text-sm text-primary px-2.5 py-1.5">·</span>
        <span class="text-sm font-medium">$${{ o.salario or 'Por definir' }}</span>
       </div>
-      {% if o.descripcion %}<p class="text-sm leading-relaxed text-slate-600 line-clamp-3 mb-4">{{ o.descripcion }}</p>{% endif %}
+      {% if o.descripcion %}<p class="text-sm leading-relaxed text-slate-300 line-clamp-3 mb-4">{{ o.descripcion }}</p>{% endif %}
       <div class="flex flex-wrap gap-2">
        {% for h in o.hab %}
        <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ h.nombre }}{% if h.tengo %} · {{ h.nivel or 'Coincide' }}{% endif %}</span>
@@ -62,7 +62,7 @@
         <option value="{{ e.id }}">{{ e.nombre }}</option>
         {% endfor %}
        </select>
-       <p class="text-center text-xs text-slate-500">o registra una empresa nueva</p>
+       <p class="text-center text-xs text-slate-400">o registra una empresa nueva</p>
        <input class="input-glass w-full rounded-2xl px-4 py-3 border border-border-glass bg-transparent focus:outline-none focus:ring-primary" name="empresa_nueva" placeholder="Nombre de la empresa">
        <div class="grid grid-cols-2 gap-3">
         <input class="input-glass rounded-2xl px-4 py-3 border border-border-glass bg-transparent focus:outline-none focus:ring-primary" name="sector" placeholder="Sector">

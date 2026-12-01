@@ -3,11 +3,11 @@
   {% block c %}
   <!-- Company Header -->
   <section class="rounded-2xl overflow-hidden border-glass mt-4 mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
-   <div class="hero h-48 rounded-t-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
+   <div class="hero relative h-48 overflow-hidden rounded-t-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
     {{ constelacion() }}
    </div>
    <div class="relative flex flex-wrap items-start gap-5 p-6 pt-0">
-    {{ avatar(e.nombre, true, e.id, 'company') }}
+    <div class="-mt-12 shrink-0">{{ avatar(e.nombre, true, e.id, 'company') }}</div>
     <div class="min-w-0 flex-1 pt-5">
      <p class="text-xs font-bold uppercase tracking-[.18em] text-primary">Empresa</p>
      <h1 class="text-3xl md:text-4xl font-extrabold text-[var(--text)]">{{ e.nombre }}</h1>

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "_ui.html" import constelacion, logo %}{% block c %}
 <div class="grid min-h-screen md:grid-cols-[1.15fr_1fr]">
- <section class="hero hidden flex-col justify-between p-12 md:flex">
+ <section class="hero relative hidden flex-col justify-between overflow-hidden p-12 md:flex">
   {{ constelacion() }}
   <div class="relative z-10">{{ logo(true) }}</div>
   <div class="relative z-10 max-w-lg">

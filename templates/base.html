@@ -118,12 +118,14 @@
   .btn2:hover{border-color:rgba(56,189,248,.55);background:rgba(56,189,248,.1);color:#f8fafc}
   .btn3{border:1px solid transparent;background:transparent;color:#7dd3fc}
   .btn3:hover{border-color:rgba(56,189,248,.3);background:rgba(56,189,248,.1);color:#f8fafc}
-  .input-glass{
+  .input-glass,.inp{
     border:1px solid rgba(148,163,184,.24);
     background:rgba(15,23,42,.72);
     color:var(--text)
   }
-  .input-glass::placeholder{color:#94a3b8}
+  .input-glass::placeholder,.inp::placeholder{color:#94a3b8}
+  .inp{width:100%;min-width:0;border-radius:.75rem;padding:.75rem 1rem}
+  .inp option,.inp optgroup{background:#0f172a;color:#e2e8f0}
   .border-glass{border:1px solid rgba(148,163,184,.18)}
   .border-glow{border:1px solid rgba(56,189,248,.28);box-shadow:0 12px 32px rgba(2,6,23,.18)}
   .hero{
@@ -131,6 +133,7 @@
     background:radial-gradient(ellipse at 85% 15%,rgba(56,189,248,.16),transparent 42%),linear-gradient(135deg,rgba(30,41,59,.9),rgba(15,23,42,.94))
   }
   .avatar-photo{display:block;border-radius:9999px;object-fit:cover}
+  .avatar-photo-large{object-position:center 30%}
   .border-border-glass{border-color:rgba(148,163,184,.18)}
   @media(max-width:640px){
     .card{padding:1rem}
