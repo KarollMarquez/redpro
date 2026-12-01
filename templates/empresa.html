@@ -1,4 +1,3 @@
-{{ markers de posición }}
   {% extends "base.html" %}
   {% from "_ui.html" import avatar, persona, constelacion %}
   {% block c %}
@@ -48,7 +47,7 @@
       </article>
       {% else %}
       <p class="text-sm text-slate-400">Esta empresa todavía no tiene ofertas publicadas.</p>
-      {% endif %}
+      {% endfor %}
      </div>
     </div>
    </section>
