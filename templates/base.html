@@ -85,6 +85,7 @@
    </nav>
   </header>
   <main class="mx-auto max-w-7xl py-12 px-4 md:py-24">
+  {% block c %}
   <section class="py-12 md:py-20 border-y border-[var(--border-glow)]/50 md:border-y md:pb-24">
    <div class="mx-auto max-w-7xl grid lg:grid-cols-[[~~200px,_1fr,_200px]] gap-6 items-start">
     <!-- Sidebar Izquierdo -->
@@ -335,6 +336,8 @@
     </main>
    </div>
   </section>
+   {% endblock %}
+   </main>
   <!-- Footer -->
   <footer class="py-12 md:py-16 bg-[var(--card)]/50 backdrop-blur border-t border-[var(--border-glow)]/20">
    <div class="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8">
