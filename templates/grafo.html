@@ -1,7 +1,7 @@
   {% extends "base.html" %}
   {% block c %}
   <!-- Section Hero for Grafo -->
-  <section class="hero rounded-3xl p-8 md:p-12 shadow-lg mb-8 border-glass" style="background: var(--card2); backdrop-blur-sm;">
+  <section class="hero rounded-3xl p-8 md:p-12 shadow-lg mb-8 border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
    <p class="text-sm font-bold uppercase tracking-[.2em] text-primary mb-3">Grafo completo de la red</p>
    <h1 class="mt-2 text-4xl font-extrabold">Mapa de conexiones</h1>
    <p class="mt-2 max-w-2xl text-slate-300">Visualiza la estructura completa de tu red de contactos, empresas y oportunidades. Arrastra los nodos para reorganizar y descubre cómo conectarte.</p>
@@ -9,7 +9,7 @@
 
   <div class="grid gap-6">
    <!-- Control Panel -->
-   <aside class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <aside class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div class="p-5 md:p-6 border-border-glass">
      <div class="flex flex-wrap items-center gap-3 mb-4">
       <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Filtros por tipo</h2>
@@ -35,7 +35,7 @@
    </aside>
 
    <!-- Network Visualization -->
-   <main class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <main class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div id="red" style="height:70vh; min-height:500px;"></div>
     <aside id="panel" class="max-h-[70vh] overflow-y-auto border-l border-slate-200 p-4 text-sm">
      <p class="text-slate-500 text-sm">Haz clic en un nodo para ver con qué se conecta. Arrastra para moverlo y usa la rueda del ratón para acercar.</p>

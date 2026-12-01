@@ -2,7 +2,7 @@
   {% from "_ui.html" import avatar %}
   {% block c %}
   <!-- Section Hero -->
-  <section class="hero rounded-3xl p-8 md:p-12 shadow-lg mb-8 border-glass" style="background: var(--card2); backdrop-blur-sm;">
+  <section class="hero rounded-3xl p-8 md:p-12 shadow-lg mb-8 border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
    <p class="text-sm font-bold uppercase tracking-[.2em] text-primary mb-3">Inteligencia de comunidad</p>
    <h1 class="mt-2 text-4xl md:text-5xl font-extrabold">La red, en perspectiva</h1>
    <p class="mt-2 max-w-2xl text-slate-300">Quién influye, qué habilidades escasean y dónde se forman las comunidades: todo calculado en vivo recorriendo el grafo.</p>
@@ -17,7 +17,7 @@
      ('Ofertas', tot.ofertas, 'abiertas ahora'),
      ('Densidad', tot.densidad ~ '%', 'de las conexiones posibles')
    ] %}
-   <div class="rounded-2xl overflow-hidden border-glass p-5 md:p-6" style="background: var(--card2); backdrop-blur-sm;">
+   <div class="rounded-2xl overflow-hidden border-glass p-5 md:p-6" style="background: var(--card2); backdrop-filter: blur(4px);">
     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ etiqueta }}</p>
     <p class="mt-2 text-3xl font-extrabold text-[var(--text)]">{{ valor }}</p>
     <p class="mt-2 text-xs text-slate-500">{{ nota }}</p>
@@ -29,7 +29,7 @@
   <div class="grid gap-8 lg:grid-cols-2">
 
    <!-- Left: Influencers + Demand -->
-   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div class="p-6 md:p-8 border-border-glass">
      <div class="flex items-between justify-between mb-6">
       <div>
@@ -60,7 +60,7 @@
    </section>
 
    <!-- Right: Demand vs Talent + Modalidad + Geografía -->
-   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div class="p-6 md:p-8 border-border-glass">
      <div class="grid grid-cols-2 gap-6 mb-8">
       <!-- Demand vs Talent -->
@@ -138,7 +138,7 @@
    <!-- Right bottom: Proyectos + Empresas + Conectores -->
    <div class="grid gap-6">
     <!-- Proyectos -->
-    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
      <div class="p-6 md:p-8 border-border-glass">
       <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Proyectos</p>
       <h2 class="text-2xl font-extrabold">Etapa de los proyectos</h2>
@@ -154,7 +154,7 @@
     </section>
 
     <!-- Empresas -->
-    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
      <div class="p-6 md:p-8 border-border-glass">
       <p class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-3">Empresas</p>
       <h2 class="text-2xl font-extrabold">Las que más talento atraen</h2>
@@ -170,7 +170,7 @@
     </section>
 
     <!-- Conectores -->
-    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+    <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
      <div class="p-6 md:p-8 border-border-glass">
       <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Conectores</p>
       <h2 class="text-2xl font-extrabold">Personas puente entre comunidades</h2>
@@ -195,7 +195,7 @@
   </div>
 
   <!-- Communities Section -->
-  <section class="rounded-2xl overflow-hidden border-glass mt-8" style="background: var(--card2); backdrop-blur-sm;">
+  <section class="rounded-2xl overflow-hidden border-glass mt-8" style="background: var(--card2); backdrop-filter: blur(4px);">
    <div class="p-6 md:p-8 border-border-glass">
     <div class="flex items-between justify-between mb-6">
      <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Comunidades</p>

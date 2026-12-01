@@ -2,7 +2,7 @@
   {% from "_ui.html" import avatar, persona, constelacion %}
   {% block c %}
   <!-- Profile Header -->
-  <section class="rounded-2xl overflow-hidden border-glass mb-8" style="background: var(--card2); backdrop-blur-sm;">
+  <section class="rounded-2xl overflow-hidden border-glass mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
    <div class="hero h-48 rounded-t-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
     {{ constelacion() }}
    </div>
@@ -19,7 +19,7 @@
   </section>
 
   {% if not es_yo %}<div class="mb-6">
-   <form method="post" action="/{{ 'desconectar' if es_con else 'conectar' }}/{{ p.id }}" class="rounded-2xl p-5 border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <form method="post" action="/{{ 'desconectar' if es_con else 'conectar' }}/{{ p.id }}" class="rounded-2xl p-5 border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="{{ 'btn2' if es_con else 'btn' }} {{ 'w-full' if not es_con else '' }} transition-all hover:bg-primary hover:text-white">
      {{ 'Quitar conexión' if es_con else 'Conectar' }}
     </button>
@@ -45,14 +45,14 @@
    </details>
   </div>{% endif %}
 
-  {% if not es_yo and comunes %}<section class="card rounded-2xl p-6 mb-8" style="background: var(--card2); backdrop-blur-sm;">
+  {% if not es_yo and comunes %}<section class="card rounded-2xl p-6 mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
    <h2 class="text-2xl font-bold mb-4">Contactos en común contigo</h2>
    {% for c in comunes %}{{ persona(c) }}{% endfor %}
   </section>{% endif %}
 
   <div class="grid gap-6 md:grid-cols-2">
    <!-- Habilidades -->
-   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-blur-sm;">
+   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div class="p-6">
      <h2 class="text-2xl font-bold mb-4">Habilidades</h2>
      <div class="mt-3 flex flex-wrap gap-2">
@@ -76,7 +76,7 @@
    </section>
 
    <!-- Experiencia -->
-   <section class="rounded-2xl overflow-hidden border-glass mt-4 md:mt-0" style="background: var(--card2); backdrop-blur-sm;">
+   <section class="rounded-2xl overflow-hidden border-glass mt-4 md:mt-0" style="background: var(--card2); backdrop-filter: blur(4px);">
     <div class="p-6">
      <h2 class="text-2xl font-bold">Experiencia</h2>
      {% for t in trabajos %}
@@ -103,7 +103,7 @@
   </div>
 
   <!-- Proyectos -->
-  <section class="rounded-2xl overflow-hidden border-glass mt-6 md:mt-0" style="background: var(--card2); backdrop-blur-sm;">
+  <section class="rounded-2xl overflow-hidden border-glass mt-6 md:mt-0" style="background: var(--card2); backdrop-filter: blur(4px);">
    <div class="p-6 md:p-8 border-border-glass">
     <h2 class="text-2xl font-bold mb-3">Proyectos</h2>
     <a href="/proyectos" class="text-sm font-bold text-primary hover:text-primary-400">Explorar →</a>

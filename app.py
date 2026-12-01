@@ -424,6 +424,15 @@ def inicio():
         sugeridos=q(S["sugeridos"], {"u": u}),
         empleos=empleos(u)[:3],
         publicaciones=publicaciones,
+        tc={
+            "Pregunta": "bg-amber-100 text-amber-800",
+            "Logro": "bg-emerald-100 text-emerald-800",
+            "Aprendizaje": "bg-sky-100 text-sky-800",
+            "Oportunidad": "bg-violet-100 text-violet-800",
+            "Reflexion": "bg-slate-100 text-slate-700",
+            "Comunidad": "bg-fuchsia-100 text-fuchsia-800",
+            "General": "bg-slate-100 text-slate-700",
+        },
     )
 
 
@@ -758,6 +767,7 @@ def analitica():
         infl=q(S["influyentes"]),
         demanda=q(S["demanda"]),
         comu=comunidades(),
+        tm=tot["ofertas"],
         tot=tot,
         extra=extra,
     )
