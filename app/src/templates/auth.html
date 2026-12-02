@@ -74,51 +74,51 @@
             </div>
 
             <label class="field" id="labelNombre">Nombre completo
-              <input name="nombre" id="nombre" placeholder="Tu nombre" minlength="2" maxlength="80" required>
+              <input name="nombre" id="nombre" class="inp" placeholder="Tu nombre" minlength="2" maxlength="80" required>
             </label>
 
             <div id="panelCandidato" class="space-y-4">
               <label class="field">Titular profesional
-                <input name="titular" placeholder="Ej. Desarrolladora Frontend" maxlength="120">
+                <input name="titular" class="inp" placeholder="Ej. Desarrolladora Frontend" maxlength="120">
               </label>
               <label class="field">Ciudad
-                <input name="ciudad" placeholder="Ej. Barranquilla" maxlength="60">
+                <input name="ciudad" class="inp" placeholder="Ej. Barranquilla" maxlength="60">
               </label>
             </div>
 
             <div id="panelEmpresa" class="space-y-4" hidden>
               <label class="field">Nombre de la empresa
-                <input name="empresa_nombre" id="empresaNombre" placeholder="Ej. TechCaribe" maxlength="100">
+                <input name="empresa_nombre" id="empresaNombre" class="inp" placeholder="Ej. TechCaribe" maxlength="100">
               </label>
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="field">Tu cargo
-                  <input name="cargo_empresa" placeholder="Ej. Líder de Talento" maxlength="100">
+                  <input name="cargo_empresa" class="inp" placeholder="Ej. Líder de Talento" maxlength="100">
                 </label>
                 <label class="field">Sector
-                  <input name="sector" placeholder="Ej. Software B2B" maxlength="80">
+                  <input name="sector" class="inp" placeholder="Ej. Software B2B" maxlength="80">
                 </label>
               </div>
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="field">Ciudad
-                  <input name="ciudad_emp" placeholder="Ej. Bogotá" maxlength="60">
+                  <input name="ciudad_emp" class="inp" placeholder="Ej. Bogotá" maxlength="60">
                 </label>
                 <label class="field">Tamaño
-                  <input name="tamano" placeholder="Ej. 51-200" maxlength="30">
+                  <input name="tamano" class="inp" placeholder="Ej. 51-200" maxlength="30">
                 </label>
               </div>
               <label class="field">Sitio web
-                <input name="sitio_web" placeholder="https://tuempresa.com" maxlength="200">
+                <input name="sitio_web" class="inp" placeholder="https://tuempresa.com" maxlength="200">
               </label>
             </div>
 
             <label class="field">Correo electrónico
-              <input type="email" name="email" placeholder="tu@correo.com" maxlength="120" required>
+              <input type="email" name="email" class="inp" placeholder="tu@correo.com" maxlength="120" required>
             </label>
 
             <div>
               <label class="field">Contraseña
                 <span class="relative block">
-                  <input type="password" id="clave" name="clave" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="64" autocomplete="new-password" required>
+                  <input type="password" id="clave" name="clave" class="inp" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="64" autocomplete="new-password" required>
                   <button type="button" id="ver" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-bold text-[var(--accent)] hover:bg-sky-400/10">Mostrar</button>
                 </span>
               </label>
@@ -133,7 +133,7 @@
             </div>
 
             <label class="field">Repite la contraseña
-              <input type="password" id="clave2" name="clave2" placeholder="Repite tu contraseña" maxlength="64" autocomplete="new-password" required>
+              <input type="password" id="clave2" name="clave2" class="inp" placeholder="Repite tu contraseña" maxlength="64" autocomplete="new-password" required>
             </label>
             <p id="igual" class="text-xs font-semibold text-[var(--rose)]" aria-live="polite"></p>
 
@@ -187,11 +187,11 @@
           <form method="post" action="/ingresar" class="space-y-4" id="formLogin">
             <input type="hidden" name="_csrf" value="{{ csrf() }}">
             <label class="field">Correo electrónico
-              <input type="email" name="email" id="loginEmail" placeholder="tu@correo.com" required>
+              <input type="email" name="email" id="loginEmail" class="inp" placeholder="tu@correo.com" required>
             </label>
             <label class="field">Contraseña
               <span class="relative block">
-                <input type="password" name="clave" id="loginClave" placeholder="Tu contraseña" required>
+                <input type="password" name="clave" id="loginClave" class="inp" placeholder="Tu contraseña" required>
                 <button type="button" id="verLogin" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-bold text-[var(--accent)] hover:bg-sky-400/10">Mostrar</button>
               </span>
             </label>

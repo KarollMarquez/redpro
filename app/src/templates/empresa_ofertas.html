@@ -23,7 +23,7 @@
     <div class="flex flex-1 flex-wrap items-center gap-2">
       <div class="relative min-w-[220px] flex-1">
         <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="buscarOferta" class="!pl-9" placeholder="Buscar por título, ciudad o modalidad…" autocomplete="off">
+        <input id="buscarOferta" class="inp" placeholder="Buscar por título, ciudad o modalidad…" autocomplete="off">
       </div>
       <select id="filtroEstado" data-auto="1">
         <option value="">Todas</option>
@@ -102,10 +102,10 @@
     </div>
     <div class="grid gap-4">
       <label class="field">Título del cargo
-        <input name="titulo" placeholder="Ej. Backend Engineer Python" maxlength="120" required>
+        <input name="titulo" class="inp" placeholder="Ej. Backend Engineer Python" maxlength="120" required>
       </label>
       <label class="field">Descripción
-        <textarea name="descripcion" rows="4" placeholder="Responsabilidades, retos y lo que hace especial al rol." maxlength="4000"></textarea>
+        <textarea name="descripcion" class="inp" rows="4" placeholder="Responsabilidades, retos y lo que hace especial al rol." maxlength="4000"></textarea>
       </label>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="field">Modalidad
@@ -116,11 +116,11 @@
           </select>
         </label>
         <label class="field">Ciudad
-          <input name="ciudad" placeholder="Ej. Barranquilla" maxlength="60">
+          <input name="ciudad" class="inp" placeholder="Ej. Barranquilla" maxlength="60">
         </label>
       </div>
       <label class="field">Salario
-        <input name="salario" placeholder="Ej. $7.000.000 - $9.000.000 COP" maxlength="80">
+        <input name="salario" class="inp" placeholder="Ej. $7.000.000 - $9.000.000 COP" maxlength="80">
       </label>
       <div>
         <p class="field">Habilidades requeridas</p>
