@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, empresa_logo, estado_badge %}
+{% block title %}{{ c.nombre }} · Candidato{% endblock %}
+{% block c %}
+
+<a href="/empresa/panel/ofertas/{{ c.oferta_id }}" class="inline-flex items-center gap-1.5 text-xs font-bold muted hover:text-white">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  Volver a candidatos de {{ c.oferta }}
+</a>
+
+<!-- Cabecera del candidato -->
+<section class="mt-4 panel panel-clip">
+  <div class="h-24 bg-[radial-gradient(600px_180px_at_15%_0%,rgba(56,189,248,.22),transparent_60%),linear-gradient(120deg,#0b3a5a,#241650)]"></div>
+  <div class="px-5 pb-5 md:px-7">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="-mt-10 flex items-end gap-4">
+        <span class="rounded-full border-4 border-[#0d1625] bg-[#0d1625]">{{ avatar(c.nombre, true, c.usuario_id) }}</span>
+        <div class="pb-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-bold tracking-tight">{{ c.nombre }}</h1>
+            {{ estado_badge(c.estado) }}
+          </div>
+          <p class="text-sm muted">{{ c.titular or 'Perfil profesional' }}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pb-1">
+        <a href="/usuario/{{ c.usuario_id }}" class="btn2">Perfil público</a>
+        {% if c.estado != 'Aceptada' %}
+        <form method="post" action="/empresa/panel/postulacion/{{ c.oferta_id }}/{{ c.usuario_id }}">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <input type="hidden" name="estado" value="Aceptada">
+          <input type="hidden" name="next" value="/empresa/panel/candidato/{{ c.usuario_id }}?oferta_id={{ c.oferta_id }}">
+          <button class="btn-success">Aceptar candidato</button>
+        </form>
+        {% endif %}
+        {% if c.estado != 'Rechazada' %}
+        <form method="post" action="/empresa/panel/postulacion/{{ c.oferta_id }}/{{ c.usuario_id }}">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <input type="hidden" name="estado" value="Rechazada">
+          <input type="hidden" name="next" value="/empresa/panel/candidato/{{ c.usuario_id }}?oferta_id={{ c.oferta_id }}">
+          <button class="btn-danger">Rechazar</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2 text-xs">
+      {% if c.ciudad %}<span class="chip">📍 {{ c.ciudad }}</span>{% endif %}
+      {% if c.experiencia %}<span class="chip">💼 {{ c.experiencia }} año{{ '' if c.experiencia == 1 else 's' }} de experiencia</span>{% endif %}
+      <span class="chip">🤝 {{ c.total_conexiones }} contacto{{ '' if c.total_conexiones == 1 else 's' }}</span>
+      <a href="mailto:{{ c.email }}" class="chip chip-accent">✉ {{ c.email }}</a>
+      <span class="chip">Postuló el {{ c.fecha[:10] }}</span>
+    </div>
+  </div>
+</section>
+
+<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+  <!-- Columna principal -->
+  <div class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Acerca de</h2></div>
+      <div class="panel-body">
+        {% if c.bio %}<p class="whitespace-pre-line text-sm leading-relaxed text-slate-300">{{ c.bio }}</p>
+        {% else %}<p class="text-sm muted">El candidato no ha escrito su presentación.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Experiencia</h2><span class="chip">{{ c.experiencia_lista|length }} registro{{ '' if c.experiencia_lista|length == 1 else 's' }}</span></div>
+      <div class="panel-body">
+        {% if c.experiencia_lista %}
+        <div class="space-y-4 border-l border-[var(--line)] pl-5">
+          {% for t in c.experiencia_lista %}
+          <div class="relative">
+            <span class="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full bg-sky-400 ring-4 ring-[#0d1625]"></span>
+            <p class="font-bold">{{ t.cargo or 'Colaborador' }}</p>
+            <a href="/empresa/{{ t.id }}" class="text-sm font-semibold text-sky-300 hover:text-sky-200">{{ t.nombre }}</a>
+            <p class="text-xs muted-2">{{ t.periodo or 'Experiencia profesional' }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<p class="text-sm muted">Sin experiencia registrada.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Habilidades</h2><span class="chip">{{ c.habs|length }}</span></div>
+      <div class="panel-body">
+        <div class="flex flex-wrap gap-2">
+          {% for h in c.habs %}
+          <span class="chip {{ 'chip-accent' if h.requerida else '' }}" title="{{ 'Requerida por la oferta' if h.requerida else 'Habilidad del perfil' }}">
+            {% if h.requerida %}✓{% endif %} {{ h.nombre }}
+            {% if h.nivel %}<span class="opacity-60">· {{ h.nivel }}</span>{% endif %}
+          </span>
+          {% else %}<p class="text-sm muted">Sin habilidades registradas.</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Proyectos</h2><a href="/proyectos" class="link text-xs">Explorar →</a></div>
+      <div class="panel-body">
+        {% if c.proyectos %}
+        <div class="grid gap-3 sm:grid-cols-2">
+          {% for p in c.proyectos %}
+          <a href="/proyecto/{{ p.id }}" class="panel-flat p-4 hover:border-sky-400/40">
+            <p class="font-bold">{{ p.nombre }}</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <span class="chip">{{ p.rol or 'Participante' }}</span>
+              {% if p.estado %}<span class="chip chip-green">{{ p.estado }}</span>{% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}<p class="text-sm muted">Sin proyectos registrados.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Lateral -->
+  <aside class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Compatibilidad</h2><span class="badge {{ 'badge-accepted' if c.pct >= 70 else ('badge-review' if c.pct >= 40 else 'badge-muted') }}">{{ c.pct }}%</span></div>
+      <div class="panel-body">
+        <p class="text-sm muted">Para <b class="text-slate-200">{{ c.oferta }}</b>.</p>
+        <div class="mt-3 progress"><span style="width:{{ c.pct }}%"></span></div>
+        <p class="mt-2 text-xs muted-2">{{ c.habs|selectattr('requerida')|list|length }} habilidad{{ '' if c.habs|selectattr('requerida')|list|length == 1 else 'es' }} del perfil coinciden con lo que pide la oferta.</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {% for h in c.habs if h.requerida %}
+          <span class="chip chip-accent">✓ {{ h.nombre }}</span>
+          {% else %}<span class="text-xs muted-2">La oferta no tiene habilidades configuradas.</span>{% endfor %}
+        </div>
+        <a href="/empleo/{{ c.oferta_id }}" class="btn2 btn-block mt-5">Ver oferta completa</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Decisión</h2></div>
+      <div class="panel-body space-y-3">
+        <p class="text-xs muted">Estado actual: {{ estado_badge(c.estado) }}</p>
+        <form method="post" action="/empresa/panel/postulacion/{{ c.oferta_id }}/{{ c.usuario_id }}" class="space-y-3">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <input type="hidden" name="next" value="/empresa/panel/candidato/{{ c.usuario_id }}?oferta_id={{ c.oferta_id }}">
+          <label class="field">Nota interna
+            <textarea name="nota" rows="3" maxlength="800" placeholder="Ej. Buen fit técnico, agendar entrevista.">{{ c.nota_empresa or '' }}</textarea>
+          </label>
+          <label class="field">Mover a
+            <select name="estado">
+              {% for clave in ['Enviada', 'En revisión', 'Entrevista', 'Aceptada', 'Rechazada'] %}
+              <option value="{{ clave }}" {{ 'selected' if c.estado == clave else '' }}>{{ ESTADOS[clave][0] }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button class="btn btn-block">Guardar decisión</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Contacto</h2></div>
+      <div class="panel-body space-y-2 text-sm">
+        <p class="flex items-center gap-2"><span class="muted-2">Correo</span><a class="link" href="mailto:{{ c.email }}">{{ c.email }}</a></p>
+        <p class="flex items-center gap-2"><span class="muted-2">Ciudad</span><span>{{ c.ciudad or 'No registrada' }}</span></p>
+        <p class="flex items-center gap-2"><span class="muted-2">Aplicó a</span><a class="link" href="/empresa/panel/ofertas/{{ c.oferta_id }}">{{ c.oferta }}</a></p>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

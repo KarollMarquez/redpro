@@ -14,6 +14,7 @@ SELECT
     o.ciudad AS ciudad_oferta,
     o.fecha,
     o.total_postulados,
+    o.activa,
     e.id AS empresa_id,
     e.nombre AS empresa,
     e.sector,

@@ -1,68 +1,246 @@
-{% extends "base.html" %}{% from "_ui.html" import constelacion, logo %}{% block c %}
-<div class="grid min-h-screen md:grid-cols-[1.15fr_1fr]">
- <section class="hero relative hidden flex-col justify-between overflow-hidden p-12 md:flex">
-  {{ constelacion() }}
-  <div class="relative z-10">{{ logo(true) }}</div>
-  <div class="relative z-10 max-w-lg">
-   <h1 class="text-5xl md:text-6xl font-extrabold leading-[1.05] tracking-tight text-[var(--text)]">Tu próxima oportunidad está a un contacto de distancia.</h1>
-   <p class="mt-5 text-lg text-slate-300">Conecta con profesionales, muestra tus habilidades y descubre empleos que encajan contigo y con tu red.</p>
-  </div>
- </section>
- <section class="flex items-center justify-center p-6">
-  <div class="w-full max-w-md">
-   <div class="mb-6 md:hidden">{{ logo() }}</div>
-   <div class="rounded-2xl bg-[var(--card2)] p-8 backdrop-blur-sm border border-[var(--border-glow)]/30">
-    <div class="mb-6 flex gap-6 border-b border-slate-200 text-sm font-semibold text-slate-400">
-     <a href="/login" class="pb-3 hover:text-[var(--text)] {{ 'border-b-2 border-primary/50 text-primary' if not modo else '' }}">Ingresar</a>
-     <a href="/login?modo=registro" class="pb-3 hover:text-[var(--text)] {{ 'border-b-2 border-primary/50 text-primary' if modo=='registro' else '' }}">Crear cuenta</a>
+{% extends "base.html" %}
+{% block title %}{{ 'Crear cuenta' if modo == 'registro' else 'Ingresar' }} · NexoPro{% endblock %}
+{% block c %}
+<div class="grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-stretch">
+
+  <!-- Lado de marca -->
+  <section class="hero relative hidden overflow-hidden p-10 lg:flex lg:flex-col lg:justify-between">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl"></div>
+    <div class="relative">
+      <span class="eyebrow">Red profesional + bolsa de empleo</span>
+      <h1 class="mt-5 max-w-lg text-4xl font-bold leading-[1.08] tracking-tight text-white xl:text-5xl">
+        Donde el talento y las empresas se encuentran.
+      </h1>
+      <p class="mt-5 max-w-md text-[15px] leading-relaxed text-slate-300">
+        Un solo lugar para construir tu perfil, descubrir oportunidades compatibles y gestionar todo el proceso de selección.
+      </p>
+      <div class="mt-8 grid max-w-md grid-cols-3 gap-3">
+        <div class="panel-flat p-3"><b class="block text-xl">40+</b><span class="text-[11px] muted">profesionales</span></div>
+        <div class="panel-flat p-3"><b class="block text-xl">15</b><span class="text-[11px] muted">empresas</span></div>
+        <div class="panel-flat p-3"><b class="block text-xl">25</b><span class="text-[11px] muted">vacantes</span></div>
+      </div>
     </div>
-    {% for cat, m in get_flashed_messages(with_categories=true) %}
-    <div class="mb-4 rounded-xl px-4 py-3 text-sm font-medium {{ 'bg-primary/5 text-primary' if cat=='err' else 'bg-teal-50 text-teal-900' }}" role="alert">{{ m }}</div>
-    {% endfor %}
-    {% if modo=='registro' %}
-    <form method="post" action="/registro" class="space-y-3" autocomplete="off">
-     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-     <input class="input-glass rounded-xl px-4 py-3 w-full mb-3" name="nombre" placeholder="Nombre completo" minlength="2" maxlength="80" required>
-     <input class="input-glass rounded-xl px-4 py-3 w-full mb-3" type="email" name="email" placeholder="Correo electrónico" maxlength="120" required>
-     <div class="relative">
-      <input class="input-glass w-full rounded-xl px-4 py-2" type="password" id="clave" name="clave" placeholder="Contraseña" minlength="8" maxlength="64" autocomplete="new-password" required>
-      <button type="button" id="ver" class="absolute right-3 top-2.5 text-xs font-bold text-primary">Mostrar</button>
-     </div>
-     <div class="mt-2 h-full rounded-full bg-slate-100/30">
-      <div id="barra" class="h-full rounded-full transition-all" style="width:0%"></div>
-     </div>
-     <ul class="grid grid-cols-1 gap-1 text-xs text-slate-400">
-      {% for id, t in [('len','Mínimo 8 caracteres'),('may','Una letra mayúscula'),('min','Una letra minúscula'),('num','Un número'),('sim','Un símbolo, por ejemplo ! # $ %')] %}
-      <li id="r-{{ id }}" class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-slate-300"></span>{{ t }}</li>
-      {% endfor %}
-     </ul>
-     <input class="input-glass rounded-xl px-4 py-3 w-full mb-3" type="password" id="clave2" name="clave2" placeholder="Repite la contraseña" maxlength="64" autocomplete="new-password" required>
-     <p id="igual" class="text-xs font-semibold text-primary" aria-live="polite"></p>
-     <input class="input-glass rounded-xl px-4 py-3 w-full" name="titular" placeholder="Titular, por ejemplo: Estudiante de Ingeniería de Sistemas" maxlength="120">
-     <input class="input-glass rounded-xl px-4 py-3 w-full" name="ciudad" placeholder="Ciudad" maxlength="60">
-     <button id="enviar" class="btn btn-primary w-full justify-center py-3 text-sm font-semibold transition-all hover:bg-primary hover:text-white" disabled>Crear cuenta</button>
-    </form>
-    <script>
-     const c=document.getElementById('clave'),c2=document.getElementById('clave2'),btn=document.getElementById('enviar'),barra=document.getElementById('barra');
-     const reglas=[['len',v=>v.length>=8],['may',v=>/[A-Z]/.test(v)],['min',v=>/[a-z]/.test(v)],['num',v=>/\d/.test(v)],['sim',v=>/[^A-Za-z0-9]/.test(v)]];
-     function revisar(){const v=c.value;let ok=0;
-      reglas.forEach(([id,f])=>{const li=document.getElementById('r-'+id),y=f(v);ok+=y;li.className='flex items-center gap-2 '+(y?'font-semibold text-primary':'text-slate-400');li.firstElementChild.className='h-2 w-2 rounded-full '+(y?'bg-primary-500':'bg-slate-300')});
-      barra.style.width=(ok*20)+'%';barra.className='h-full rounded-full transition-all '+(ok<3?'bg-rose-500':ok<5?'bg-amber-500':'bg-primary-600');
-      const ig=v&&v===c2.value;const m=document.getElementById('igual');m.textContent=c2.value?(ig?'Las contraseñas coinciden':'Las contraseñas no coinciden'):'';m.className='text-xs font-semibold '+(ig?'text-primary':'text-primary');btn.disabled=!(ok===5&&ig)}
-     c.addEventListener('input',revisar);c2.addEventListener('input',revisar);revisar();
-     document.getElementById('ver').onclick=e=>{const o=c.type==='password';c.type=c2.type=o?'text':'password';e.target.textContent=o?'Ocultar':'Mostrar'}
-    </script>
-    {% else %}
-    <form method="post" action="/ingresar" class="space-y-3">
-     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-     <input class="input-glass rounded-xl px-4 py-3 w-full" type="email" name="email" placeholder="Correo electrónico" required>
-     <input class="input-glass rounded-xl px-4 py-3 w-full" type="password" name="clave" placeholder="Contraseña" required>
-     <button class="btn w-full justify-center py-3 text-sm font-semibold transition-all hover:bg-primary hover:text-white">Ingresar</button>
-    </form>
-    <p class="mt-5 text-sm text-slate-500">Cuenta de prueba: <b>valentina@demo.com</b> con contraseña <b>demo123</b></p>
-    {% endif %}
-   </div>
-  </div>
- </section>
+    <div class="relative mt-10 space-y-3">
+      <div class="flex items-start gap-3 rounded-xl border border-white/10 bg-black/15 p-3">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-400/15 text-sky-300">✓</span>
+        <div><b class="text-sm">Para candidatos</b><p class="text-xs muted">Perfil, compatibilidad real con cada oferta y seguimiento de postulaciones.</p></div>
+      </div>
+      <div class="flex items-start gap-3 rounded-xl border border-white/10 bg-black/15 p-3">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-400/15 text-violet-300">▦</span>
+        <div><b class="text-sm">Para empresas</b><p class="text-xs muted">Panel de vacantes, candidatos, filtros y decisiones de contratación.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulario -->
+  <section class="flex items-center justify-center py-2">
+    <div class="w-full max-w-[460px]">
+      <div class="mb-6 lg:hidden">
+        <span class="eyebrow">NexoPro</span>
+        <h1 class="mt-2 text-3xl font-bold">Talento y oportunidades.</h1>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head !block">
+          <div class="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-black/20 p-1">
+            <a href="/login" class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-bold {{ 'bg-[var(--surface-3)] text-white shadow-sm' if modo != 'registro' else 'text-[var(--muted)] hover:text-white' }}">Ingresar</a>
+            <a href="/login?modo=registro" class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-bold {{ 'bg-[var(--surface-3)] text-white shadow-sm' if modo == 'registro' else 'text-[var(--muted)] hover:text-white' }}">Crear cuenta</a>
+          </div>
+          <p class="mt-4 text-sm muted">
+            {{ 'Entra a tu cuenta para continuar.' if modo != 'registro' else 'Elige el tipo de cuenta que necesitas.' }}
+          </p>
+        </div>
+
+        <div class="panel-body">
+          {% if modo == 'registro' %}
+          <form method="post" action="/registro" class="space-y-4" autocomplete="off" id="formRegistro">
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+
+            <div class="segmented" role="tablist" aria-label="Tipo de cuenta">
+              <label class="{{ 'is-active' if tipo != 'empresa' else '' }}">
+                <input type="radio" name="tipo_cuenta" value="candidato" {{ 'checked' if tipo != 'empresa' else '' }}>
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                  Busco empleo
+                </span>
+              </label>
+              <label class="{{ 'is-active' if tipo == 'empresa' else '' }}">
+                <input type="radio" name="tipo_cuenta" value="empresa" {{ 'checked' if tipo == 'empresa' else '' }}>
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/></svg>
+                  Soy empresa
+                </span>
+              </label>
+            </div>
+
+            <label class="field" id="labelNombre">Nombre completo
+              <input name="nombre" id="nombre" placeholder="Tu nombre" minlength="2" maxlength="80" required>
+            </label>
+
+            <div id="panelCandidato" class="space-y-4">
+              <label class="field">Titular profesional
+                <input name="titular" placeholder="Ej. Desarrolladora Frontend" maxlength="120">
+              </label>
+              <label class="field">Ciudad
+                <input name="ciudad" placeholder="Ej. Barranquilla" maxlength="60">
+              </label>
+            </div>
+
+            <div id="panelEmpresa" class="space-y-4" hidden>
+              <label class="field">Nombre de la empresa
+                <input name="empresa_nombre" id="empresaNombre" placeholder="Ej. TechCaribe" maxlength="100">
+              </label>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="field">Tu cargo
+                  <input name="cargo_empresa" placeholder="Ej. Líder de Talento" maxlength="100">
+                </label>
+                <label class="field">Sector
+                  <input name="sector" placeholder="Ej. Software B2B" maxlength="80">
+                </label>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="field">Ciudad
+                  <input name="ciudad_emp" placeholder="Ej. Bogotá" maxlength="60">
+                </label>
+                <label class="field">Tamaño
+                  <input name="tamano" placeholder="Ej. 51-200" maxlength="30">
+                </label>
+              </div>
+              <label class="field">Sitio web
+                <input name="sitio_web" placeholder="https://tuempresa.com" maxlength="200">
+              </label>
+            </div>
+
+            <label class="field">Correo electrónico
+              <input type="email" name="email" placeholder="tu@correo.com" maxlength="120" required>
+            </label>
+
+            <div>
+              <label class="field">Contraseña
+                <span class="relative block">
+                  <input type="password" id="clave" name="clave" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="64" autocomplete="new-password" required>
+                  <button type="button" id="ver" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-bold text-[var(--accent)] hover:bg-sky-400/10">Mostrar</button>
+                </span>
+              </label>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div id="barra" class="h-full rounded-full transition-all" style="width:0%"></div>
+              </div>
+              <ul class="mt-2 grid grid-cols-1 gap-1 text-[11px] text-[var(--muted-2)] sm:grid-cols-2">
+                {% for id, t in [('len','8 caracteres'),('may','Una mayúscula'),('min','Una minúscula'),('num','Un número'),('sim','Un símbolo')] %}
+                <li id="r-{{ id }}" class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-slate-600"></span>{{ t }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <label class="field">Repite la contraseña
+              <input type="password" id="clave2" name="clave2" placeholder="Repite tu contraseña" maxlength="64" autocomplete="new-password" required>
+            </label>
+            <p id="igual" class="text-xs font-semibold text-[var(--rose)]" aria-live="polite"></p>
+
+            <button id="enviar" class="btn btn-block" disabled>Crear cuenta</button>
+            <p class="text-center text-[11px] muted-2">Al crear una cuenta aceptas las condiciones de uso de NexoPro.</p>
+          </form>
+
+          <script>
+          (function(){
+            const radios = document.querySelectorAll('input[name=tipo_cuenta]');
+            const pc = document.getElementById('panelCandidato');
+            const pe = document.getElementById('panelEmpresa');
+            const ln = document.getElementById('labelNombre');
+            const en = document.getElementById('empresaNombre');
+            function tipo(){
+              const v = document.querySelector('input[name=tipo_cuenta]:checked').value;
+              const empresa = v === 'empresa';
+              pc.hidden = empresa; pe.hidden = !empresa;
+              en.required = empresa;
+              ln.firstChild.textContent = empresa ? 'Tu nombre (contacto) ' : 'Nombre completo ';
+              document.querySelectorAll('.segmented label').forEach(l => l.classList.toggle('is-active', l.querySelector('input').checked));
+            }
+            radios.forEach(r => r.addEventListener('change', tipo));
+            tipo();
+
+            const c=document.getElementById('clave'), c2=document.getElementById('clave2'), btn=document.getElementById('enviar'), barra=document.getElementById('barra');
+            const reglas=[['len',v=>v.length>=8],['may',v=>/[A-Z]/.test(v)],['min',v=>/[a-z]/.test(v)],['num',v=>/\d/.test(v)],['sim',v=>/[^A-Za-z0-9]/.test(v)]];
+            function revisar(){
+              const v=c.value; let ok=0;
+              reglas.forEach(([id,f])=>{
+                const li=document.getElementById('r-'+id), y=f(v); ok+=y;
+                li.className='flex items-center gap-1.5 '+(y?'text-[var(--accent)]':'text-[var(--muted-2)]');
+                li.firstElementChild.className='h-1.5 w-1.5 rounded-full '+(y?'bg-[var(--accent)]':'bg-slate-600');
+              });
+              barra.style.width=(ok*20)+'%';
+              barra.className='h-full rounded-full transition-all '+(ok<3?'bg-rose-500':ok<5?'bg-amber-400':'bg-emerald-400');
+              const ig=v && v===c2.value;
+              const m=document.getElementById('igual');
+              m.textContent=c2.value?(ig?'Las contraseñas coinciden':'Las contraseñas no coinciden'):'';
+              m.className='text-xs font-semibold '+(ig?'text-emerald-400':'text-rose-400');
+              btn.disabled=!(ok===5 && ig);
+            }
+            c.addEventListener('input',revisar); c2.addEventListener('input',revisar); revisar();
+            document.getElementById('ver').onclick=e=>{
+              const o=c.type==='password'; c.type=c2.type=o?'text':'password'; e.target.textContent=o?'Ocultar':'Mostrar';
+            };
+          })();
+          </script>
+
+          {% else %}
+          <form method="post" action="/ingresar" class="space-y-4" id="formLogin">
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <label class="field">Correo electrónico
+              <input type="email" name="email" id="loginEmail" placeholder="tu@correo.com" required>
+            </label>
+            <label class="field">Contraseña
+              <span class="relative block">
+                <input type="password" name="clave" id="loginClave" placeholder="Tu contraseña" required>
+                <button type="button" id="verLogin" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[11px] font-bold text-[var(--accent)] hover:bg-sky-400/10">Mostrar</button>
+              </span>
+            </label>
+            <button class="btn btn-block">Ingresar</button>
+          </form>
+
+          <div class="mt-5 rounded-xl border border-[var(--line)] bg-black/20 p-3">
+            <p class="text-[11px] font-bold uppercase tracking-[.1em] muted-2">Cuentas demo</p>
+            <div class="mt-2 grid gap-2">
+              <button type="button" class="demo-fill flex items-center justify-between gap-3 rounded-lg border border-[var(--line)] px-3 py-2 text-left hover:border-sky-400/40 hover:bg-sky-400/5" data-email="valentina@demo.com" data-clave="demo123">
+                <span><b class="block text-xs">Candidato</b><span class="text-[11px] muted">valentina@demo.com</span></span>
+                <span class="chip chip-accent">Usar</span>
+              </button>
+              <button type="button" class="demo-fill flex items-center justify-between gap-3 rounded-lg border border-[var(--line)] px-3 py-2 text-left hover:border-violet-400/40 hover:bg-violet-400/5" data-email="talento@techcaribe.com" data-clave="demo123">
+                <span><b class="block text-xs">Empresa</b><span class="text-[11px] muted">talento@techcaribe.com</span></span>
+                <span class="chip chip-violet">Usar</span>
+              </button>
+            </div>
+            <p class="mt-2 text-[10.5px] muted-2">Contraseña para ambas: <b>demo123</b></p>
+          </div>
+          <script>
+          document.querySelectorAll('.demo-fill').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('loginEmail').value = b.dataset.email;
+            document.getElementById('loginClave').value = b.dataset.clave;
+            document.getElementById('loginEmail').focus();
+          }));
+          document.getElementById('verLogin').onclick = e => {
+            const i = document.getElementById('loginClave');
+            const o = i.type === 'password'; i.type = o ? 'text' : 'password'; e.target.textContent = o ? 'Ocultar' : 'Mostrar';
+          };
+          </script>
+          {% endif %}
+        </div>
+      </div>
+
+      <p class="mt-5 text-center text-xs muted-2">
+        {{ '¿Aún no tienes cuenta?' if modo != 'registro' else '¿Ya tienes cuenta?' }}
+        <a class="link" href="{{ '/login?modo=registro' if modo != 'registro' else '/login' }}">{{ 'Crear una' if modo != 'registro' else 'Ingresar' }}</a>
+      </p>
+    </div>
+  </section>
 </div>
+
+<style>
+.segmented{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);padding:5px}
+.segmented label{cursor:pointer}
+.segmented input{position:absolute;opacity:0;pointer-events:none}
+.segmented span{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;padding:9px 8px;font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid transparent}
+.segmented label.is-active span{background:var(--surface-3);color:#fff;border-color:var(--line-strong);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.segmented input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+</style>
 {% endblock %}

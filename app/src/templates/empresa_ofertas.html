@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_ui.html" import empresa_logo, checks %}
+{% block title %}Mis ofertas · {{ empresa.nombre }}{% endblock %}
+{% block c %}
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="flex items-start gap-4">
+    {{ empresa_logo(empresa.nombre, 'h-14 w-14 rounded-xl', 'text-xl') }}
+    <div>
+      <p class="eyebrow">Gestión de vacantes</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight">Mis ofertas</h1>
+      <p class="mt-1 text-sm muted">{{ stats.ofertas_activas }} activas · {{ stats.postulaciones }} postulaciones acumuladas</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/empresa/panel" class="btn2">Volver al panel</a>
+    <button type="button" class="btn" data-abrir="#modalOferta">Publicar oferta</button>
+  </div>
+</div>
+
+<section class="mt-6 panel">
+  <div class="panel-head flex-wrap">
+    <div class="flex flex-1 flex-wrap items-center gap-2">
+      <div class="relative min-w-[220px] flex-1">
+        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="buscarOferta" class="!pl-9" placeholder="Buscar por título, ciudad o modalidad…" autocomplete="off">
+      </div>
+      <select id="filtroEstado" data-auto="1">
+        <option value="">Todas</option>
+        <option value="activa">Activas</option>
+        <option value="pausada">Pausadas</option>
+      </select>
+    </div>
+    <span class="chip">{{ ofertas|length }} ofertas</span>
+  </div>
+
+  {% if ofertas %}
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-[820px]">
+      <thead>
+        <tr>
+          <th>Oferta</th>
+          <th>Estado</th>
+          <th class="text-center">Postulaciones</th>
+          <th class="text-center">Nuevas</th>
+          <th class="text-center">Entrevistas</th>
+          <th class="text-center">Aceptadas</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tablaOfertas">
+        {% for o in ofertas %}
+        <tr data-estado="{{ 'activa' if o.activa else 'pausada' }}" data-buscar="{{ (o.titulo ~ ' ' ~ (o.ciudad or '') ~ ' ' ~ (o.modalidad or ''))|lower }}">
+          <td>
+            <a href="/empresa/panel/ofertas/{{ o.id }}" class="block min-w-0">
+              <span class="block font-bold hover:text-sky-300">{{ o.titulo }}</span>
+              <span class="mt-0.5 block text-xs muted-2">{{ o.modalidad or 'Modalidad por definir' }}{% if o.ciudad %} · {{ o.ciudad }}{% endif %} · {{ o.fecha[:10] }}</span>
+            </a>
+          </td>
+          <td><span class="badge {{ 'badge-accepted' if o.activa else 'badge-muted' }}">{{ 'Activa' if o.activa else 'Pausada' }}</span></td>
+          <td class="text-center font-bold">{{ o.postulaciones }}</td>
+          <td class="text-center text-sky-300">{{ o.nuevas }}</td>
+          <td class="text-center text-violet-300">{{ o.entrevistas }}</td>
+          <td class="text-center text-emerald-300">{{ o.aceptadas }}</td>
+          <td class="text-right">
+            <div class="flex items-center justify-end gap-2">
+              <a href="/empresa/panel/ofertas/{{ o.id }}" class="btn2 btn-sm">Candidatos</a>
+              <form method="post" action="/empresa/panel/oferta/{{ o.id }}/estado">
+                <input type="hidden" name="_csrf" value="{{ csrf() }}">
+                <input type="hidden" name="next" value="/empresa/panel/ofertas">
+                <button class="btn-ghost btn-sm" title="{{ 'Pausar' if o.activa else 'Reactivar' }}">{{ 'Pausar' if o.activa else 'Reactivar' }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="sinResultados" class="empty" hidden>No hay ofertas que coincidan con el filtro.</div>
+  {% else %}
+  <div class="empty">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/></svg>
+    <p class="font-semibold text-slate-300">Aún no hay ofertas publicadas</p>
+    <p class="mt-1">Crea la primera vacante y empieza a recibir postulaciones.</p>
+    <button type="button" class="btn mt-4" data-abrir="#modalOferta">Publicar oferta</button>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Modal nueva oferta -->
+<dialog id="modalOferta" class="modal-perfil modal-wide" aria-labelledby="tituloOferta">
+  <form method="post" action="/empresa/panel/oferta/crear" class="p-6 md:p-7">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <div class="mb-5 flex items-start justify-between gap-3">
+      <div>
+        <p class="eyebrow">Nueva vacante</p>
+        <h2 id="tituloOferta" class="mt-1 text-2xl font-bold">Publicar oferta</h2>
+        <p class="mt-1 text-sm muted">Se publicará a nombre de {{ empresa.nombre }}.</p>
+      </div>
+      <button type="button" class="icon-btn" data-cerrar aria-label="Cerrar">✕</button>
+    </div>
+    <div class="grid gap-4">
+      <label class="field">Título del cargo
+        <input name="titulo" placeholder="Ej. Backend Engineer Python" maxlength="120" required>
+      </label>
+      <label class="field">Descripción
+        <textarea name="descripcion" rows="4" placeholder="Responsabilidades, retos y lo que hace especial al rol." maxlength="4000"></textarea>
+      </label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="field">Modalidad
+          <select name="modalidad">
+            <option>Híbrido</option>
+            <option>Remoto</option>
+            <option>Presencial</option>
+          </select>
+        </label>
+        <label class="field">Ciudad
+          <input name="ciudad" placeholder="Ej. Barranquilla" maxlength="60">
+        </label>
+      </div>
+      <label class="field">Salario
+        <input name="salario" placeholder="Ej. $7.000.000 - $9.000.000 COP" maxlength="80">
+      </label>
+      <div>
+        <p class="field">Habilidades requeridas</p>
+        <div class="mt-2">{{ checks(habs) }}</div>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <button type="button" class="btn3" data-cerrar>Cancelar</button>
+      <button class="btn">Publicar oferta</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  const buscar = document.getElementById('buscarOferta');
+  const estado = document.getElementById('filtroEstado');
+  const filas = Array.from(document.querySelectorAll('#tablaOfertas tr'));
+  const vacio = document.getElementById('sinResultados');
+  function filtrar(){
+    const q = (buscar.value || '').trim().toLowerCase();
+    const e = estado.value;
+    let visibles = 0;
+    filas.forEach(f => {
+      const okQ = !q || f.dataset.buscar.includes(q);
+      const okE = !e || f.dataset.estado === e;
+      const ver = okQ && okE;
+      f.hidden = !ver;
+      if (ver) visibles++;
+    });
+    if (vacio) vacio.hidden = visibles > 0;
+  }
+  buscar.addEventListener('input', filtrar);
+  estado.addEventListener('change', filtrar);
+})();
+</script>
+{% endblock %}

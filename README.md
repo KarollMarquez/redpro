@@ -17,8 +17,19 @@ La primera vez PostgreSQL tarda ~30 s creando tablas y datos. Luego abre:
 | Aplicación web | http://localhost:5000 |
 | Estado de la API y la base | http://localhost:5000/api/health |
 
-Usuario de prueba: **valentina@demo.com** / **demo123**
+Cuentas demo (contraseña **demo123**):
+
+| Rol | Correo |
+|---|---|
+| Candidato | `valentina@demo.com` |
+| Empresa · TechCaribe | `talento@techcaribe.com` |
+| Empresa · DataNorte | `talento@datanorte.com` |
+| Empresa · Nube Andina | `talento@nubeandina.com` |
+
 Apagar: `docker compose down` · Reiniciar la base desde cero: `docker compose down -v` y volver a subir.
+
+> ¿Ya tenías el volumen creado? Ejecuta `sql/07_empresa_panel.sql` una vez. La app también
+> aplica esa migración automáticamente al primer request (`asegurar_esquema_empresa`).
 
 > La interfaz usa Tailwind y tipografías desde internet (CDN): conviene tener conexión al exponer.
 
@@ -46,10 +57,24 @@ Navegador ──HTTP──▶ [ app : Flask + Gunicorn :5000 ] ──red nexopro
 │   ├── 03_procedures.sql  3 procedimientos almacenados
 │   ├── 04_views.sql       3 vistas
 │   ├── 05_triggers.sql    4 triggers
-│   └── 06_seed.sql        datos de prueba (40 usuarios, 15 empresas, 25 ofertas…)
+│   ├── 06_seed.sql        datos de prueba (40 usuarios, 15 empresas, 25 ofertas…)
+│   └── 07_empresa_panel.sql  modo empresa (rol, panel, cuentas demo; idempotente)
 ├── scripts/init_db.py     carga los .sql en una base externa (p. ej. Supabase)
 └── docs/diagrama_er.png   diagrama entidad-relación
 ```
+
+## Modo empresa
+Las cuentas de empresa tienen un flujo propio, separado del de candidatos:
+
+- **Panel** (`/empresa/panel`): KPIs, embudo de selección, ofertas y postulaciones recientes.
+- **Mis ofertas** (`/empresa/panel/ofertas`): publicar, pausar/reactivar y entrar a cada vacante.
+- **Candidatos por oferta** (`/empresa/panel/ofertas/<id>`): compatibilidad, perfil completo y acciones
+  para mover la postulación a `En revisión`, `Entrevista`, `Aceptada` o `Rechazada`, con nota interna.
+- **Perfil corporativo** (`/empresa/panel/perfil`): datos públicos de la empresa y persona de contacto.
+- **Página pública** (`/empresa/<id>`): perfil tipo LinkedIn con ofertas activas y equipo.
+
+El login y el registro distinguen **candidato** y **empresa**. Las cuentas de empresa no pueden
+postularse ni crear conexiones; su trabajo se hace desde el panel.
 
 ## Lógica en la base de datos
 | Tipo | Nombre | Qué hace |
@@ -108,6 +133,7 @@ La app no usa un SDK de Supabase; se conecta a **PostgreSQL de Supabase** con `D
    - `sql/04_views.sql`
    - `sql/05_triggers.sql`
    - `sql/06_seed.sql`
+   - `sql/07_empresa_panel.sql`
 3. En **Railway**, **Deploy from GitHub Repo** (usa el `Dockerfile` de la raíz).
 4. Variables en Railway:
    - `DATABASE_URL`: URI de Supabase (`postgresql://...`)

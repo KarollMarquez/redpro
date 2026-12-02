@@ -1,129 +1,169 @@
-  {% extends "base.html" %}
-  {% from "_ui.html" import avatar, conectar %}
-  {% block c %}
-  <div class="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)_250px]">
-   <aside class="space-y-4">
-    <section class="card overflow-hidden !p-0">
-     <div class="h-16 bg-gradient-to-br from-primary-600 to-primary-800"></div>
-     <div class="-mt-12 px-4 pb-4 text-center">
-      <div class="mx-auto w-fit">{{ avatar(yo.nombre, true, yo.id) }}</div>
-      <h2 class="mt-2 font-extrabold">{{ yo.nombre }}</h2>
-      <p class="text-xs text-slate-300">{{ yo.titular or 'Completa tu perfil profesional' }}</p>
-      <p class="mt-1 text-xs text-slate-400">{{ yo.ciudad or 'Agrega tu ciudad' }}</p>
-     </div>
-     <div class="grid grid-cols-3 border-t border-white/10 text-center text-[10px] leading-4">
-      <a class="min-w-0 px-1 py-3 hover:bg-card" href="/red"><b class="block text-base text-[var(--text)]">{{ stats.contactos }}</b><span class="block truncate text-slate-400">Contactos</span></a>
-      <a class="min-w-0 border-x border-white/10 px-1 py-3 hover:bg-card" href="/usuario/{{ yo.id }}"><b class="block text-base text-[var(--text)]">{{ stats.habilidades }}</b><span class="block truncate text-slate-400">Habilidades</span></a>
-      <a class="min-w-0 px-1 py-3 hover:bg-card" href="/empleos"><b class="block text-base text-[var(--text)]">{{ stats.postulaciones }}</b><span class="block truncate text-slate-400">Postulaciones</span></a>
-     </div>
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, conectar, empresa_logo, persona %}
+{% block title %}Inicio · NexoPro{% endblock %}
+{% block c %}
+<div class="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)_290px]">
+
+  <!-- Columna izquierda -->
+  <aside class="space-y-4">
+    <section class="panel panel-clip">
+      <div class="h-16 bg-[radial-gradient(420px_140px_at_20%_0%,rgba(56,189,248,.3),transparent_65%),linear-gradient(120deg,#0b3a5a,#241650)]"></div>
+      <div class="-mt-8 px-4 pb-4 text-center">
+        <div class="mx-auto w-fit rounded-full border-4 border-[#0d1625]">{{ avatar(yo.nombre, true, yo.id) }}</div>
+        <h2 class="mt-2 text-base font-bold">{{ yo.nombre }}</h2>
+        <p class="text-xs muted">{{ yo.titular or 'Completa tu perfil profesional' }}</p>
+        <p class="mt-1 text-[11px] muted-2">{{ yo.ciudad or 'Agrega tu ciudad' }}</p>
+      </div>
+      <div class="grid grid-cols-3 border-t border-[var(--line)] text-center text-[10px] leading-4">
+        <a class="min-w-0 px-1 py-3 hover:bg-sky-400/5" href="/red"><b class="block text-base text-[var(--text)]">{{ stats.contactos }}</b><span class="block truncate muted-2">Contactos</span></a>
+        <a class="min-w-0 border-x border-[var(--line)] px-1 py-3 hover:bg-sky-400/5" href="/usuario/{{ yo.id }}"><b class="block text-base text-[var(--text)]">{{ stats.habilidades }}</b><span class="block truncate muted-2">Habilidades</span></a>
+        <a class="min-w-0 px-1 py-3 hover:bg-sky-400/5" href="/empleos"><b class="block text-base text-[var(--text)]">{{ stats.postulaciones }}</b><span class="block truncate muted-2">Postulaciones</span></a>
+      </div>
     </section>
-    <nav class="card !p-2 text-sm font-semibold text-slate-300">
-     <a class="block rounded-xl px-3 py-2 hover:bg-card" href="/usuario/{{ yo.id }}">Mi perfil</a>
-     <a class="block rounded-xl px-3 py-2 hover:bg-card" href="/proyectos">Mis proyectos</a>
-     <a class="block rounded-xl px-3 py-2 hover:bg-card" href="/grafo">Explorar el grafo</a>
+
+    <nav class="panel p-1.5 text-sm font-semibold text-slate-300">
+      <a class="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-sky-400/5 hover:text-white" href="/usuario/{{ yo.id }}">Mi perfil</a>
+      <a class="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-sky-400/5 hover:text-white" href="/empleos">Buscar empleos</a>
+      <a class="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-sky-400/5 hover:text-white" href="/proyectos">Mis proyectos</a>
+      <a class="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-sky-400/5 hover:text-white" href="/red">Mi red</a>
+      <a class="flex items-center gap-2 rounded-lg px-3 py-2.5 hover:bg-sky-400/5 hover:text-white" href="/analitica">Analítica</a>
     </nav>
-   </aside>
-   <section class="min-w-0 space-y-4">
-    <section class="hero relative overflow-hidden rounded-3xl p-6 md:p-8">
-     <div class="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-primary-400/10 blur-3xl"></div>
-     <div class="relative z-10">
-      <p class="text-sm font-bold uppercase tracking-[.2em] text-primary-300">Tu red profesional</p>
-      <h1 class="mt-3 text-3xl font-extrabold leading-tight text-white md:text-4xl">Hola, {{ yo.nombre }}.</h1>
-      <p class="mt-3 max-w-2xl leading-relaxed text-slate-300">Encuentra oportunidades, comparte lo que estás construyendo y conoce a las personas que pueden ayudarte a avanzar.</p>
-      <div class="mt-6 flex flex-wrap gap-3">
-       <a class="btn" href="/empleos">Explorar empleos</a>
-       <a class="btn2" href="/red">Ver mi red</a>
-      </div>
-     </div>
+
+    <section class="panel p-4">
+      <p class="text-[11px] font-bold uppercase tracking-wider muted-2">Tu red</p>
+      <p class="mt-2 text-sm muted">Tienes <b class="text-slate-200">{{ stats.contactos }}</b> contactos y <b class="text-slate-200">{{ stats.postulaciones }}</b> postulación{{ 'es' if stats.postulaciones != 1 else '' }} activa{{ 's' if stats.postulaciones != 1 else '' }}.</p>
+      <a href="/red" class="btn2 btn-block mt-3">Ver quién está cerca</a>
     </section>
-    
-    <div class="flex items-center justify-between px-1"><h2 class="h2">Lo más relevante para ti</h2><a class="text-sm font-bold text-primary hover:underline" href="/red">Ver mi red</a></div>
-    
-    {% for post in publicaciones[:4] %}<article class="card">
-     <div class="flex items-start gap-3">
-      <a href="/usuario/{{ post.autor_id }}">{{ avatar(post.autor, false, post.autor_id) }}</a>
-      <div class="min-w-0 flex-1">
-       <div class="flex items-start justify-between gap-3">
-        <div>
-         <a class="font-extrabold hover:underline" href="/usuario/{{ post.autor_id }}">{{ post.autor }}</a>
-         <p class="text-xs text-slate-400">{{ post.titular or 'Miembro de NexoPro' }} · {{ post.fecha[:10] }}</p>
+  </aside>
+
+  <!-- Feed central -->
+  <section class="min-w-0 space-y-4">
+    <section class="hero p-5 md:p-6">
+      <p class="eyebrow">Tu red profesional</p>
+      <h1 class="mt-2 text-2xl font-bold tracking-tight md:text-3xl">Hola, {{ yo.nombre.split()[0] }}.</h1>
+      <p class="mt-2 max-w-2xl text-sm muted">Encuentra oportunidades, comparte lo que estás construyendo y conecta con personas que pueden ayudarte a avanzar.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a class="btn" href="/empleos">Explorar empleos</a>
+        <a class="btn2" href="/red">Ver mi red</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <form method="post" action="/publicar" class="p-4">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <div class="flex items-start gap-3">
+          {{ avatar(yo.nombre, false, yo.id) }}
+          <div class="min-w-0 flex-1">
+            <textarea name="texto" rows="2" maxlength="1000" placeholder="Comparte un aprendizaje, un logro o una pregunta…" class="!bg-transparent !border-0 !px-1 !py-1 text-[15px] resize-none focus:!shadow-none"></textarea>
+            <div class="mt-2 flex items-center justify-between gap-2 border-t border-[var(--line)] pt-2">
+              <span class="text-[11px] muted-2">Visible para tu red</span>
+              <button class="btn btn-sm">Publicar</button>
+            </div>
+          </div>
         </div>
-        <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ tc.get(post.tipo, 'bg-card') }}">{{ post.tipo or 'Publicación' }}</span>
-       </div>
-       <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-200">{{ post.texto }}</p>
-       <div class="mt-4 flex gap-5 border-t border-white/10 pt-3 text-xs font-semibold text-slate-400">
-        <span>♡ Me gusta</span>
-        <span>◌ Comentar</span>
-        <span>↗ Compartir</span>
-       </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="section-title">Lo más relevante para ti</h2><p class="text-xs muted mt-1">Publicaciones de tu red y recomendaciones.</p></div>
+        <a href="/red" class="link text-xs">Ver mi red →</a>
       </div>
-     </div>
-    </article>{% endfor %}
-    
-    {% for s in sugeridos[:2] %}<article class="card">
-     <div class="flex items-start gap-3">
-      <a href="/usuario/{{ s.id }}">{{ avatar(s.nombre, false, s.id) }}</a>
-      <div class="min-w-0 flex-1">
-       <a class="font-extrabold hover:underline" href="/usuario/{{ s.id }}">{{ s.nombre }}</a>
-       <p class="text-xs text-slate-400">{{ s.titular }}</p>
-       <p class="mt-3 text-sm leading-relaxed text-slate-200">Recomendado porque comparte {{ s.compartidas }} habilidad{{ 'es' if s.compartidas != 1 }} y {{ s.comunes }} contacto{{ 's' if s.comunes != 1 }} en común contigo.</p>
-       <div class="mt-3 flex flex-wrap items-center gap-2">
-        <span class="chip">Puntaje {{ s.score }}</span>
-        <span class="chip">{{ s.comunes }} contactos</span>
-        <span class="chip">{{ s.compartidas }} habilidades</span>
+      <div class="divide-rows">
+        {% for post in publicaciones[:5] %}
+        <article class="p-4 md:p-5">
+          <div class="flex items-start gap-3">
+            <a href="/usuario/{{ post.autor_id }}">{{ avatar(post.autor, false, post.autor_id) }}</a>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <a class="font-bold hover:text-sky-300" href="/usuario/{{ post.autor_id }}">{{ post.autor }}</a>
+                  <p class="text-[11px] muted-2">{{ post.titular or 'Miembro de NexoPro' }} · {{ post.fecha[:10] }}</p>
+                </div>
+                <span class="chip">{{ post.tipo or 'Publicación' }}</span>
+              </div>
+              <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300">{{ post.texto }}</p>
+              <div class="mt-3 flex gap-5 border-t border-[var(--line)] pt-2 text-[11px] font-semibold muted-2">
+                <span>♡ Me gusta</span><span>◌ Comentar</span><span>↗ Compartir</span>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% else %}
+        <div class="empty">Tu feed está listo para crecer. Sigue a personas y publica tu primer avance.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% for s in sugeridos[:2] %}
+    <article class="panel p-4">
+      <div class="flex items-start gap-3">
+        <a href="/usuario/{{ s.id }}">{{ avatar(s.nombre, false, s.id) }}</a>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <a class="font-bold hover:text-sky-300" href="/usuario/{{ s.id }}">{{ s.nombre }}</a>
+              <p class="text-[11px] muted-2">{{ s.titular }}</p>
+            </div>
+            <span class="chip chip-accent">Sugerencia</span>
+          </div>
+          <p class="mt-2 text-sm muted">Comparte {{ s.compartidas }} habilidad{{ 'es' if s.compartidas != 1 }} y {{ s.comunes }} contacto{{ 's' if s.comunes != 1 }} en común contigo.</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="chip">Puntaje {{ s.score }}</span>
+            {{ conectar(s.id) }}
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <!-- Columna derecha -->
+  <aside class="space-y-4">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Ofertas para ti</h2><a href="/empleos" class="link text-xs">Ver todas</a></div>
+      <div class="divide-rows">
+        {% for o in empleos[:4] %}
+        <a href="/empleo/{{ o.id }}" class="block px-4 py-3 hover:bg-sky-400/[.03]">
+          <div class="flex items-start gap-3">
+            {{ empresa_logo(o.empresa, 'h-9 w-9 rounded-lg', 'text-xs') }}
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-bold">{{ o.titulo }}</p>
+              <p class="truncate text-[11px] muted-2">{{ o.empresa }}{% if o.ciudad %} · {{ o.ciudad }}{% endif %}</p>
+              <div class="mt-1.5 flex items-center gap-2">
+                <div class="progress flex-1"><span style="width:{{ o.pct }}%"></span></div>
+                <span class="text-[10px] font-bold text-sky-300">{{ o.pct }}%</span>
+              </div>
+            </div>
+          </div>
+        </a>
+        {% else %}
+        <div class="empty !py-6">Agrega habilidades para recibir ofertas compatibles.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Personas que deberías conocer</h2></div>
+      <div class="panel-body divide-rows">
+        {% for s in sugeridos[:3] %}
+        {% call persona(s) %}
         {{ conectar(s.id) }}
-       </div>
+        {% endcall %}
+        {% else %}
+        <p class="py-2 text-sm muted">Conecta con personas para ampliar tu red.</p>
+        {% endfor %}
       </div>
-      <span class="text-xs text-slate-400">Sugerencia</span>
-     </div>
-    </article>{% endfor %}
-    
-    {% for o in empleos[:2] %}<article class="card">
-     <div class="flex items-start gap-3">
-      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-sm font-extrabold text-white">{{ o.pct }}%</div>
-      <div class="min-w-0 flex-1">
-       <p class="text-xs font-bold uppercase tracking-wider text-primary">Oferta recomendada</p>
-       <h3 class="mt-1 text-lg font-extrabold">{{ o.titulo }}</h3>
-       <p class="text-sm text-slate-300"><a class="font-semibold text-primary-300 hover:underline" href="/empresa/{{ o.empresa_id }}">{{ o.empresa }}</a>{% if o.conocidos %} · {{ o.conocidos }} contacto{{ 's' if o.conocidos != 1 }} en la empresa{% endif %}</p>
-       {% if o.descripcion %}<p class="mt-3 text-sm leading-relaxed text-slate-200">{{ o.descripcion }}</p>{% endif %}
-       <div class="mt-3 flex flex-wrap gap-2">
-        {% for h in o.hab[:4] %}<span class="chip {{ '!bg-primary-700 !text-white' if h.tengo else '!bg-card' }}">{{ h.nombre }}{% if h.tengo %} · {{ h.nivel or 'Coincide' }}{% endif %}</span>{% endfor %}
-       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Tendencias</h2></div>
+      <div class="panel-body space-y-3 text-sm">
+        <a class="block hover:text-sky-300" href="/empleos"><b>Habilidades más buscadas</b><p class="text-xs muted mt-0.5">Descubre oportunidades que encajan contigo.</p></a>
+        <a class="block hover:text-sky-300" href="/proyectos"><b>Proyectos de la comunidad</b><p class="text-xs muted mt-0.5">Encuentra personas con quienes colaborar.</p></a>
+        <a class="block hover:text-sky-300" href="/analitica"><b>Analítica de la red</b><p class="text-xs muted mt-0.5">Conoce conexiones y habilidades de la comunidad.</p></a>
       </div>
-      <a class="btn2 shrink-0" href="/empleo/{{ o.id }}">Ver detalle</a>
-     </div>
-    </article>{% endfor %}
-    
-    {% if not sugeridos and not empleos %}<section class="card text-center">
-     <h2 class="h2">Tu feed está listo para crecer</h2>
-     <p class="mt-2 text-sm text-slate-400">Agrega habilidades y conecta con profesionales para recibir recomendaciones.</p>
-     <a class="btn mt-4" href="/usuario/{{ yo.id }}">Completar perfil</a>
-    </section>{% endif %}
-   </section>
-   <aside class="space-y-4">
-    <section class="card">
-     <h2 class="h2">Tendencias en NexoPro</h2>
-     <div class="mt-4 space-y-4 text-sm">
-      <a class="block hover:text-primary" href="/empleos">
-       <p class="font-bold">Habilidades más buscadas</p>
-       <p class="mt-1 text-slate-400">Descubre oportunidades que encajan contigo.</p>
-      </a>
-      <a class="block hover:text-primary" href="/proyectos">
-       <p class="font-bold">Proyectos de la comunidad</p>
-       <p class="mt-1 text-slate-400">Encuentra personas con las que colaborar.</p>
-      </a>
-      <a class="block hover:text-primary" href="/analitica">
-       <p class="font-bold">Analítica de la red</p>
-       <p class="mt-1 text-slate-400">Conoce las conexiones y habilidades de la comunidad.</p>
-      </a>
-     </div>
     </section>
-    <section class="card">
-     <h2 class="h2">Tu red</h2>
-     <p class="mt-2 text-sm text-slate-300">Tienes {{ stats.contactos }} contactos y {{ stats.postulaciones }} postulación{{ 'es' if stats.postulaciones != 1 }} activa{{ 's' if stats.postulaciones != 1 }}.</p>
-     <a class="btn mt-4 w-full justify-center" href="/red">Ver quién está cerca</a>
-    </section>
-    <p class="px-2 text-center text-xs text-slate-400">NexoPro · Conecta talento, proyectos y oportunidades</p>
-   </aside>
-  </div>
-  {% endblock %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,70 +1,142 @@
-  {% extends "base.html" %}
-  {% from "_ui.html" import avatar, persona, constelacion %}
-  {% block c %}
-  <!-- Company Header -->
-  <section class="rounded-2xl overflow-hidden border-glass mt-4 mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
-   <div class="hero relative h-48 overflow-hidden rounded-t-2xl bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center">
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, empresa_logo, persona, constelacion %}
+{% block title %}{{ e.nombre }} · Empresa{% endblock %}
+{% block c %}
+
+<!-- Cabecera corporativa -->
+<section class="panel panel-clip">
+  <div class="relative h-40 overflow-hidden md:h-52" style="background:radial-gradient(ellipse at 12% 10%,rgba(56,189,248,.38),transparent 55%),radial-gradient(ellipse at 88% 80%,rgba(139,92,246,.32),transparent 55%),linear-gradient(135deg,#082f49 0%,#1e1b4b 100%)">
     {{ constelacion() }}
-   </div>
-   <div class="relative flex flex-wrap items-start gap-5 p-6 pt-0">
-    <div class="-mt-12 shrink-0">{{ avatar(e.nombre, true, e.id, 'company') }}</div>
-    <div class="min-w-0 flex-1 pt-5">
-     <p class="text-xs font-bold uppercase tracking-[.18em] text-primary">Empresa</p>
-     <h1 class="text-3xl md:text-4xl font-extrabold text-[var(--text)]">{{ e.nombre }}</h1>
-     <p class="mt-1 text-slate-400">{{ e.sector or 'Sector no registrado' }} · {{ e.ciudad or 'Ubicación no registrada' }}{% if e.tamano %} · {{ e.tamano }} personas{% endif %}</p>
-     {% if es_equipo %}<a class="mt-3 inline-flex text-sm font-bold text-primary hover:text-primary-400 transition-colors" href="/empleos">Administrar mis ofertas →</a>{% endif %}
-    </div>
-   </div>
-  </section>
-
-  <!-- Company Description -->
-  {% if e.descripcion %}<section class="rounded-2xl p-6 mb-8 border-border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
-   <p class="eyebrow text-primary mb-2">Sobre la empresa</p>
-   <p class="mt-2 max-w-3xl whitespace-pre-line leading-relaxed text-slate-300">{{ e.descripcion }}</p>
-  </section>{% endif %}
-
-  <!-- Offers and Team -->
-  <div class="grid gap-6 md:grid-cols-3">
-   <section class="rounded-2xl overflow-hidden border-glass md:col-span-2" style="background: var(--card2); backdrop-filter: blur(4px);">
-    <div class="p-6 md:p-8">
-     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-2xl font-bold">Ofertas abiertas</h2>
-      <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ ofertas|length }} oferta{{ '' if ofertas|length == 1 else 's' }}</span>
-     </div>
-     <div class="mt-4 space-y-3">
-      {% for o in ofertas %}
-      <article class="rounded-2xl overflow-hidden border-glass hover:border-primary transition-all duration-300" style="background: var(--card2); backdrop-filter: blur(4px);">
-       <div class="p-4 md:p-5 border-b border-slate-200">
-        <h3 class="font-extrabold line-clamp-2 hover:text-primary transition-colors">{{ o.titulo }}</h3>
-        {% if o.descripcion %}<p class="mt-2 text-sm leading-relaxed text-slate-400 line-clamp-2">{{ o.descripcion }}</p>{% endif %}
-       </div>
-       <div class="p-3 md:p-4 border-t border-slate-200">
-        <div class="flex flex-wrap gap-2">
-         <a class="inline-flex text-sm font-bold text-primary hover:text-primary-400 transition-colors" href="/empleo/{{ o.id }}">Ver oferta →</a>
-         {% if es_equipo %}<a class="inline-flex text-sm font-bold text-indigo-600 hover:text-indigo-400 transition-colors" href="/empleo/{{ o.id }}/candidatos">Ver candidatos →</a>{% endif %}
-        </div>
-       </div>
-      </article>
-      {% else %}
-      <p class="text-sm text-slate-400">Esta empresa todavía no tiene ofertas publicadas.</p>
-      {% endfor %}
-     </div>
-    </div>
-   </section>
-
-   <section class="rounded-2xl overflow-hidden border-glass" style="background: var(--card2); backdrop-filter: blur(4px);">
-    <div class="p-6 md:p-8">
-     <h2 class="text-2xl font-bold mb-3">Equipo en NexoPro</h2>
-     <div class="mt-3 divide-y divide-slate-200">
-      {% for u in equipo %}
-      {% call persona(u) %}
-      <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ u.cargo or 'Colaborador' }}</span>
-      {% endcall %}
-      {% else %}
-      <p class="text-sm text-slate-400">Aún no hay personas registradas en esta empresa.</p>
-      {% endfor %}
-     </div>
-    </div>
-   </section>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent"></div>
   </div>
-  {% endblock %}
+  <div class="px-5 pb-6 md:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="-mt-10 flex items-end gap-4 md:-mt-12">
+        <span class="rounded-2xl border-4 border-[#0d1625] bg-[#0d1625]">{{ empresa_logo(e.nombre, 'h-20 w-20 rounded-2xl md:h-24 md:w-24', 'text-3xl') }}</span>
+        <div class="pb-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ e.nombre }}</h1>
+            <span class="role-badge role-company">Empresa</span>
+          </div>
+          <p class="mt-1 text-sm muted">{{ e.sector or 'Sector por definir' }}{% if e.ciudad %} · {{ e.ciudad }}{% endif %}{% if e.tamano %} · {{ e.tamano }} personas{% endif %}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pb-1">
+        {% if es_dueno %}
+        <a href="/empresa/panel" class="btn">Panel de empresa</a>
+        <a href="/empresa/panel/perfil" class="btn2">Editar perfil</a>
+        {% else %}
+        <a href="#ofertas" class="btn">Ver ofertas abiertas</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2 text-xs">
+      {% if e.sitio_web %}<a href="{{ e.sitio_web }}" target="_blank" rel="noopener" class="chip chip-accent">🌐 {{ e.sitio_web|replace('https://','')|replace('http://','') }}</a>{% endif %}
+      {% if e.fundada %}<span class="chip">Fundada en {{ e.fundada }}</span>{% endif %}
+      <span class="chip">💼 {{ e.stats.ofertas }} ofertas activas</span>
+      <span class="chip">👥 {{ e.stats.equipo }} personas en NexoPro</span>
+    </div>
+  </div>
+</section>
+
+<!-- Métricas -->
+<section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="kpi kpi-accent"><p class="kpi-label">Ofertas activas</p><p class="kpi-value">{{ e.stats.ofertas }}</p><p class="kpi-sub">Oportunidades abiertas</p></div>
+  <div class="kpi kpi-violet"><p class="kpi-label">Postulaciones</p><p class="kpi-value">{{ e.stats.postulaciones }}</p><p class="kpi-sub">Talento interesado</p></div>
+  <div class="kpi kpi-green"><p class="kpi-label">Contratados</p><p class="kpi-value">{{ e.stats.contratados }}</p><p class="kpi-sub">Procesos cerrados con éxito</p></div>
+  <div class="kpi kpi-amber"><p class="kpi-label">Equipo</p><p class="kpi-value">{{ e.stats.equipo }}</p><p class="kpi-sub">Profesionales vinculados</p></div>
+</section>
+
+<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+  <!-- Columna principal -->
+  <div class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Sobre {{ e.nombre }}</h2></div>
+      <div class="panel-body">
+        {% if e.descripcion %}
+        <p class="whitespace-pre-line text-sm leading-relaxed text-slate-300">{{ e.descripcion }}</p>
+        {% else %}
+        <p class="text-sm muted">Esta empresa todavía no ha agregado una descripción.</p>
+        {% endif %}
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+          <div class="panel-flat p-3"><p class="text-[10px] font-bold uppercase tracking-wider muted-2">Sector</p><p class="mt-1 text-sm font-semibold">{{ e.sector or 'No registrado' }}</p></div>
+          <div class="panel-flat p-3"><p class="text-[10px] font-bold uppercase tracking-wider muted-2">Tamaño</p><p class="mt-1 text-sm font-semibold">{{ e.tamano or 'No registrado' }}</p></div>
+          <div class="panel-flat p-3"><p class="text-[10px] font-bold uppercase tracking-wider muted-2">Ubicación</p><p class="mt-1 text-sm font-semibold">{{ e.ciudad or 'No registrada' }}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="ofertas">
+      <div class="panel-head">
+        <div><h2 class="section-title">Ofertas abiertas</h2><p class="text-xs muted mt-1">Roles disponibles en este momento.</p></div>
+        <span class="chip">{{ ofertas|length }}</span>
+      </div>
+      {% if ofertas %}
+      <div class="divide-rows">
+        {% for o in ofertas %}
+        <article class="px-5 py-4 hover:bg-sky-400/[.03]">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <a href="/empleo/{{ o.id }}" class="text-lg font-bold hover:text-sky-300">{{ o.titulo }}</a>
+              <p class="mt-1 text-xs muted-2">{{ o.modalidad or 'Modalidad por definir' }}{% if o.ciudad %} · {{ o.ciudad }}{% endif %}{% if o.salario %} · {{ o.salario }}{% endif %}</p>
+              {% if o.descripcion %}<p class="mt-2 clamp-2 text-sm muted">{{ o.descripcion }}</p>{% endif %}
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                {% for h in o.habs[:6] %}<span class="chip">{{ h }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-2">
+              <a href="/empleo/{{ o.id }}" class="btn2 btn-sm">Ver oferta</a>
+              {% if es_dueno %}<a href="/empresa/panel/ofertas/{{ o.id }}" class="link text-xs">Ver candidatos →</a>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">
+        <p class="font-semibold text-slate-300">No hay ofertas abiertas</p>
+        <p class="mt-1">Vuelve pronto o sigue a la empresa para enterarte.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Lateral -->
+  <aside class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Equipo en NexoPro</h2><span class="chip">{{ equipo|length }}</span></div>
+      <div class="panel-body">
+        {% if equipo %}
+        <div class="divide-rows">
+          {% for u in equipo %}
+          {% call persona(u) %}
+          <span class="chip">{{ u.cargo or 'Colaborador' }}</span>
+          {% endcall %}
+          {% endfor %}
+        </div>
+        {% else %}<p class="text-sm muted">Aún no hay personas de esta empresa registradas.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Cómo contratamos</h2></div>
+      <div class="panel-body space-y-3 text-sm">
+        <p class="flex gap-2"><span class="text-sky-300">01</span><span>Revisión de perfil y compatibilidad con la vacante.</span></p>
+        <p class="flex gap-2"><span class="text-sky-300">02</span><span>Conversación inicial con el equipo de talento.</span></p>
+        <p class="flex gap-2"><span class="text-sky-300">03</span><span>Reto técnico o caso práctico según el rol.</span></p>
+        <p class="flex gap-2"><span class="text-sky-300">04</span><span>Entrevista final y propuesta.</span></p>
+      </div>
+    </section>
+
+    {% if not es_dueno %}
+    <section class="panel">
+      <div class="panel-body text-center">
+        <p class="text-sm font-bold">¿Te interesa trabajar aquí?</p>
+        <p class="mt-1 text-xs muted">Explora las vacantes y postúlate desde tu perfil.</p>
+        <a href="#ofertas" class="btn btn-block mt-4">Ver vacantes</a>
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

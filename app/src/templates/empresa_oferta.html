@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, empresa_logo, estado_badge %}
+{% block title %}{{ oferta.titulo }} · Candidatos{% endblock %}
+{% block c %}
+
+<a href="/empresa/panel/ofertas" class="inline-flex items-center gap-1.5 text-xs font-bold muted hover:text-white">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  Volver a mis ofertas
+</a>
+
+<section class="mt-4 flex flex-wrap items-start justify-between gap-4">
+  <div class="flex items-start gap-4">
+    {{ empresa_logo(empresa.nombre, 'h-14 w-14 rounded-xl', 'text-xl') }}
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="text-2xl font-bold tracking-tight md:text-3xl">{{ oferta.titulo }}</h1>
+        <span class="badge {{ 'badge-accepted' if oferta.activa else 'badge-muted' }}">{{ 'Activa' if oferta.activa else 'Pausada' }}</span>
+      </div>
+      <p class="mt-1 text-sm muted">{{ oferta.modalidad or 'Modalidad por definir' }}{% if oferta.ciudad %} · {{ oferta.ciudad }}{% endif %} · Publicada {{ oferta.fecha[:10] }}</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="/empleo/{{ oferta.id }}" class="btn2">Ver oferta pública</a>
+    <form method="post" action="/empresa/panel/oferta/{{ oferta.id }}/estado">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="next" value="/empresa/panel/ofertas/{{ oferta.id }}">
+      <button class="btn2">{{ 'Pausar oferta' if oferta.activa else 'Reactivar oferta' }}</button>
+    </form>
+  </div>
+</section>
+
+<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="kpi kpi-accent"><p class="kpi-label">Postulaciones</p><p class="kpi-value">{{ conteo['Todos'] }}</p><p class="kpi-sub">Candidatos en total</p></div>
+  <div class="kpi kpi-amber"><p class="kpi-label">Nuevas</p><p class="kpi-value">{{ conteo['Enviada'] }}</p><p class="kpi-sub">Sin revisar</p></div>
+  <div class="kpi kpi-violet"><p class="kpi-label">Entrevistas</p><p class="kpi-value">{{ conteo['Entrevista'] }}</p><p class="kpi-sub">{{ conteo['En revisión'] }} en revisión</p></div>
+  <div class="kpi kpi-green"><p class="kpi-label">Aceptadas</p><p class="kpi-value">{{ conteo['Aceptada'] }}</p><p class="kpi-sub">{{ conteo['Rechazada'] }} rechazadas</p></div>
+</section>
+
+<section class="mt-5 panel">
+  <div class="panel-head flex-wrap">
+    <div>
+      <h2 class="section-title">Candidatos</h2>
+      <p class="text-xs muted mt-1">Revisa el perfil, la compatibilidad y toma una decisión.</p>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <a href="/empresa/panel/ofertas/{{ oferta.id }}" class="btn-sm {{ 'btn' if not estado else 'btn2' }}">Todos <span class="opacity-70">{{ conteo['Todos'] }}</span></a>
+      {% for clave in ['Enviada', 'En revisión', 'Entrevista', 'Aceptada', 'Rechazada'] %}
+      {% set meta = ESTADOS.get(clave) %}
+      <a href="/empresa/panel/ofertas/{{ oferta.id }}?estado={{ clave|urlencode }}" class="btn-sm {{ 'btn' if estado == clave else 'btn2' }}">{{ meta[0] }} <span class="opacity-70">{{ conteo[clave] }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if candidatos %}
+  <div class="divide-rows">
+    {% for c in candidatos %}
+    <article class="px-5 py-4">
+      <div class="flex flex-wrap items-start gap-4">
+        {{ avatar(c.nombre, false, c.usuario_id) }}
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/empresa/panel/candidato/{{ c.usuario_id }}?oferta_id={{ oferta.id }}" class="font-bold hover:text-sky-300">{{ c.nombre }}</a>
+            {{ estado_badge(c.estado) }}
+          </div>
+          <p class="mt-0.5 text-xs muted">{{ c.titular or 'Perfil profesional' }}{% if c.ciudad %} · {{ c.ciudad }}{% endif %}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            {% for h in c.habs[:6] %}
+            <span class="chip chip-accent">{{ h }}</span>
+            {% endfor %}
+            {% if not c.habs %}<span class="text-xs muted-2">Sin habilidades coincidentes registradas.</span>{% endif %}
+          </div>
+          {% if c.nota_empresa %}<p class="mt-2 rounded-lg border border-[var(--line)] bg-black/20 px-3 py-2 text-xs muted">Nota: {{ c.nota_empresa }}</p>{% endif %}
+        </div>
+
+        <div class="w-full shrink-0 sm:w-[150px]">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="muted-2">Compatibilidad</span>
+            <b class="{{ 'text-emerald-300' if c.pct >= 70 else ('text-amber-300' if c.pct >= 40 else 'text-slate-300') }}">{{ c.pct }}%</b>
+          </div>
+          <div class="mt-1 progress"><span style="width:{{ c.pct }}%"></span></div>
+          <p class="mt-1 text-[10px] muted-2">{{ c.habs|length }} habilidad{{ '' if c.habs|length == 1 else 'es' }} en común</p>
+        </div>
+
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-col sm:items-stretch">
+          <a href="/empresa/panel/candidato/{{ c.usuario_id }}?oferta_id={{ oferta.id }}" class="btn2 btn-sm">Ver perfil</a>
+          {% if c.estado != 'Aceptada' %}
+          <form method="post" action="/empresa/panel/postulacion/{{ oferta.id }}/{{ c.usuario_id }}">
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <input type="hidden" name="estado" value="Aceptada">
+            <input type="hidden" name="next" value="/empresa/panel/ofertas/{{ oferta.id }}{% if estado %}?estado={{ estado|urlencode }}{% endif %}">
+            <button class="btn-success btn-sm btn-block">Aceptar</button>
+          </form>
+          {% endif %}
+          {% if c.estado not in ['Entrevista', 'Aceptada', 'Rechazada'] %}
+          <form method="post" action="/empresa/panel/postulacion/{{ oferta.id }}/{{ c.usuario_id }}">
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <input type="hidden" name="estado" value="Entrevista">
+            <input type="hidden" name="next" value="/empresa/panel/ofertas/{{ oferta.id }}{% if estado %}?estado={{ estado|urlencode }}{% endif %}">
+            <button class="btn2 btn-sm btn-block">Entrevista</button>
+          </form>
+          {% endif %}
+          {% if c.estado != 'Rechazada' %}
+          <form method="post" action="/empresa/panel/postulacion/{{ oferta.id }}/{{ c.usuario_id }}">
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <input type="hidden" name="estado" value="Rechazada">
+            <input type="hidden" name="next" value="/empresa/panel/ofertas/{{ oferta.id }}{% if estado %}?estado={{ estado|urlencode }}{% endif %}">
+            <button class="btn-danger btn-sm btn-block">Rechazar</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8h5M19.5 5.5v5"/></svg>
+    <p class="font-semibold text-slate-300">{{ 'No hay candidatos en este estado.' if estado else 'Todavía no hay postulaciones.' }}</p>
+    <p class="mt-1">{{ 'Prueba con otro filtro del embudo.' if estado else 'Comparte la oferta para atraer candidatos.' }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

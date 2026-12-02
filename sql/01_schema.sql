@@ -21,7 +21,7 @@ DROP TABLE IF EXISTS habilidades CASCADE;
 DROP TABLE IF EXISTS empresas CASCADE;
 DROP TABLE IF EXISTS usuarios CASCADE;
 
--- 1. Usuarios
+-- 1. Usuarios (candidatos y cuentas de empresa)
 CREATE TABLE usuarios (
     id               SERIAL PRIMARY KEY,
     nombre           VARCHAR(80)  NOT NULL,
@@ -32,11 +32,14 @@ CREATE TABLE usuarios (
     bio              TEXT         DEFAULT '',
     experiencia      INTEGER      NOT NULL DEFAULT 0 CHECK (experiencia >= 0),
     total_conexiones INTEGER      NOT NULL DEFAULT 0 CHECK (total_conexiones >= 0),
+    rol              VARCHAR(20)  NOT NULL DEFAULT 'candidato' CHECK (rol IN ('candidato', 'empresa')),
+    empresa_id       INTEGER,
+    cargo_empresa    VARCHAR(100) DEFAULT '',
     creado_en        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     actualizado_en   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
--- 2. Empresas
+-- 2. Empresas (perfil corporativo tipo LinkedIn)
 CREATE TABLE empresas (
     id          SERIAL PRIMARY KEY,
     nombre      VARCHAR(100) NOT NULL,
@@ -44,6 +47,8 @@ CREATE TABLE empresas (
     tamano      VARCHAR(30)  DEFAULT '',
     ciudad      VARCHAR(60)  DEFAULT '',
     descripcion TEXT         DEFAULT '',
+    sitio_web   VARCHAR(200) DEFAULT '',
+    fundada     VARCHAR(20)  DEFAULT '',
     creado_en   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
@@ -79,7 +84,8 @@ CREATE TABLE ofertas (
     salario          VARCHAR(80)  DEFAULT '',
     ciudad           VARCHAR(60)  DEFAULT '',
     fecha            DATE         NOT NULL DEFAULT CURRENT_DATE,
-    total_postulados INTEGER      NOT NULL DEFAULT 0 CHECK (total_postulados >= 0)
+    total_postulados INTEGER      NOT NULL DEFAULT 0 CHECK (total_postulados >= 0),
+    activa           BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
 -- 7. Publicaciones del feed
@@ -145,6 +151,7 @@ CREATE TABLE postulaciones (
     usuario_id        INTEGER     NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     oferta_id         INTEGER     NOT NULL REFERENCES ofertas(id) ON DELETE CASCADE,
     estado            VARCHAR(30) NOT NULL DEFAULT 'Enviada',
+    nota_empresa      TEXT        DEFAULT '',
     fecha_postulacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (usuario_id, oferta_id)
 );
@@ -166,8 +173,15 @@ CREATE TABLE auditoria_eventos (
     fecha_evento   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Relación cuenta de empresa -> empresa (se agrega al final porque empresas se crea después)
+ALTER TABLE usuarios
+    ADD CONSTRAINT fk_usuarios_empresa
+    FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE SET NULL;
+
 -- Índices para optimizar consultas y JOINs frecuentes
 CREATE INDEX idx_ofertas_empresa       ON ofertas(empresa_id);
+CREATE INDEX idx_ofertas_activa        ON ofertas(activa);
+CREATE INDEX idx_usuarios_empresa      ON usuarios(empresa_id);
 CREATE INDEX idx_publicaciones_fecha   ON publicaciones(fecha DESC);
 CREATE INDEX idx_publicaciones_usuario ON publicaciones(usuario_id);
 CREATE INDEX idx_conexiones_b          ON conexiones(usuario_b_id);

@@ -1,62 +1,74 @@
-  {% extends "base.html" %}
-  {% from "_ui.html" import avatar, persona %}
-  {% block c %}
-  <!-- Back Link -->
-  <a href="/proyectos" class="text-sm font-bold text-primary hover:text-primary-400 transition-colors">← Volver a proyectos</a>
+{% extends "base.html" %}
+{% from "_ui.html" import persona %}
+{% block title %}{{ p.nombre }} · Proyecto{% endblock %}
+{% block c %}
 
-  <!-- Project Header -->
-  <section class="rounded-2xl overflow-hidden border-glass mt-4 mb-8" style="background: var(--card2); backdrop-filter: blur(4px);">
-   <div class="hero -mx-6 -mt-6 rounded-t-2xl p-8 bg-gradient-to-br from-primary-600 to-primary-800">
-    <p class="eyebrow !text-white">Proyecto de la comunidad</p>
-    <div class="mt-3 flex flex-wrap items-center gap-3">
-     <h1 class="text-3xl font-extrabold text-white">{{ p.nombre }}</h1>
-     <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white">{{ p.estado or 'Activo' }}</span>
-    </div>
-   </div>
-   <p class="mt-2 max-w-2xl text-slate-300">{{ p.descripcion or 'Este proyecto aún no tiene descripción.' }}</p>
-  </section>
+<a href="/proyectos" class="inline-flex items-center gap-1.5 text-xs font-bold muted hover:text-white">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  Volver a proyectos
+</a>
 
-  <!-- Project Details -->
-  <div class="mt-8 grid gap-6 md:grid-cols-2">
-   <div>
-    <h2 class="text-2xl font-bold">Tecnologías</h2>
-    <div class="mt-3 flex flex-wrap gap-2">
-     {% for h in p.tec %}
-     <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ h.nombre }}</span>
-     {% else %}
-     <p class="text-sm text-slate-500">No especificadas.</p>
-     {% endfor %}
-    </div>
-   </div>
+<section class="hero mt-4 p-7 md:p-9">
+  <p class="eyebrow">Proyecto de la comunidad</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ p.nombre }}</h1>
+    <span class="badge badge-accent">{{ p.estado or 'Activo' }}</span>
+  </div>
+  <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-300">{{ p.descripcion or 'Este proyecto aún no tiene descripción.' }}</p>
+</section>
 
-   <div>
-    <h2 class="text-2xl font-bold">Personas participantes</h2>
-    <div class="mt-2 divide-y divide-slate-100">
-     {% for u in p.miembros %}
-     <div class="flex items-center justify-between gap-3">
-      {{ persona(u) }}
-      <span class="chip rounded-full bg-primary/15 text-xs font-medium text-primary px-2 py-0.5">{{ u.rol or 'Participante' }}</span>
-     </div>
-     {% else %}
-     <p class="text-sm text-slate-500">Sé la primera persona en unirte.</p>
-     {% endfor %}
-    </div>
-   </div>
+<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Tecnologías</h2><span class="chip">{{ p.tec|length }}</span></div>
+      <div class="panel-body flex flex-wrap gap-2">
+        {% for h in p.tec %}<span class="chip chip-accent">{{ h.nombre }}</span>
+        {% else %}<p class="text-sm muted">No especificadas.</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Personas participantes</h2><span class="chip">{{ p.miembros|length }}</span></div>
+      <div class="panel-body divide-rows">
+        {% for u in p.miembros %}
+        <div class="flex items-center justify-between gap-3">
+          {{ persona(u) }}
+          <span class="chip">{{ u.rol or 'Participante' }}</span>
+        </div>
+        {% else %}<p class="py-2 text-sm muted">Sé la primera persona en unirte.</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Proyectos relacionados</h2><span class="text-xs muted-2">Comparten tecnologías o personas</span></div>
+      <div class="panel-body grid gap-3 sm:grid-cols-2">
+        {% for r in p.rel %}
+        <a href="/proyecto/{{ r.id }}" class="panel-flat p-4 hover:border-sky-400/40">
+          <p class="font-bold">{{ r.nombre }}</p>
+          <p class="mt-1 text-xs muted-2">{{ r.tecnologias }} tecnología{{ '' if r.tecnologias == 1 else 's' }} compartida{{ '' if r.tecnologias == 1 else 's' }}{% if r.miembros %} · {{ r.miembros }} miembro{{ '' if r.miembros == 1 else 's' }} en común{% endif %}</p>
+        </a>
+        {% else %}<p class="text-sm muted">No hay proyectos relacionados todavía.</p>{% endfor %}
+      </div>
+    </section>
   </div>
 
-  <!-- Related Projects -->
-  <div class="mt-8 border-t border-slate-200 pt-5">
-   <h2 class="text-2xl font-bold">Proyectos relacionados</h2>
-   <div class="mt-3 grid gap-3 md:grid-cols-2">
-    {% for r in p.rel %}
-    <a href="/proyecto/{{ r.id }}" class="rounded-xl border border-slate-200 p-3 hover:border-primary transition-colors">
-     <p class="font-bold">{{ r.nombre }}</p>
-     <p class="mt-1 text-xs text-slate-500">{{ r.tecnologias }} tecnología{{ '' if r.tecnologias == 1 else 's' }} compartida{{ '' if r.tecnologias == 1 else 's' }}{% if r.miembros %} · {{ r.miembros }} miembro{{ '' if r.miembros == 1 else 's' }} en común{% endif %}</p>
-    </a>
-    {% else %}
-    <p class="text-sm text-slate-500">No hay proyectos relacionados todavía.</p>
-    {% endfor %}
-   </div>
-  </div>
- </div>
-  {% endblock %}
+  <aside class="space-y-5">
+    <section class="panel">
+      <div class="panel-head"><h2 class="section-title">Resumen</h2></div>
+      <div class="panel-body space-y-3 text-sm">
+        <p class="flex items-center justify-between gap-3"><span class="muted-2">Estado</span><span class="badge badge-accent">{{ p.estado or 'Activo' }}</span></p>
+        <p class="flex items-center justify-between gap-3"><span class="muted-2">Tecnologías</span><b>{{ p.tec|length }}</b></p>
+        <p class="flex items-center justify-between gap-3"><span class="muted-2">Participantes</span><b>{{ p.miembros|length }}</b></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-body text-center">
+        <p class="text-sm font-bold">¿Quieres sumarte?</p>
+        <p class="mt-1 text-xs muted">Explora los proyectos abiertos y encuentra un equipo donde aportar.</p>
+        <a href="/proyectos" class="btn btn-block mt-4">Ver todos los proyectos</a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

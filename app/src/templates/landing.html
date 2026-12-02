@@ -111,7 +111,7 @@
  let W,H,N=[],pul=[],run=true,M={x:-999,y:-999,tx:0,ty:0,px:0,py:0};
  const spr=COL.map(c=>{const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba('+c+',.95)');r.addColorStop(.25,'rgba('+c+',.45)');r.addColorStop(1,'rgba('+c+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return s});
  function medir(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
-  const n=Math.min(85,Math.round(W*H/15000));N=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,z:.35+Math.random()*.85,k:i%5,hub:i<5,r:i<5?6.5:1.6+Math.random()*2.2}))}
+  const n=Math.min(60,Math.round(W*H/24000));N=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,z:.35+Math.random()*.85,k:i%5,hub:i<5,r:i<5?6.5:1.6+Math.random()*2.2}))}
  addEventListener('resize',medir);medir();
  hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;M.x=x;M.y=y;M.tx=(x/W-.5)*2;M.ty=(y/H-.5)*2;
   hero.style.setProperty('--sx',x+'px');hero.style.setProperty('--sy',y+'px');stack.style.setProperty('--mx',M.tx);stack.style.setProperty('--my',M.ty)});
@@ -126,7 +126,7 @@
   N.forEach(a=>{const s=a.r*(a.hub?9:7)*a.z;cx.drawImage(spr[a.k],a.sx-s,a.sy-s,s*2,s*2);if(a.hub){cx.fillStyle='rgba(226,232,240,.85)';cx.font='700 11px Inter,sans-serif';cx.textAlign='center';cx.fillText(LAB[a.k],a.sx,a.sy-s*.6-6)}});
   const dm=N.filter(a=>Math.hypot(a.sx-M.x,a.sy-M.y)<170);dm.forEach(a=>{cx.strokeStyle='rgba(56,189,248,.5)';cx.beginPath();cx.moveTo(a.sx,a.sy);cx.lineTo(M.x,M.y);cx.stroke()});
  }
- (function loop(){if(run&&!document.hidden)frame();if(!red)requestAnimationFrame(loop)})();if(red)frame();
+ let ultimo=0;(function loop(ts){if(run&&!document.hidden&&ts-ultimo>32){ultimo=ts;frame()}if(!red)requestAnimationFrame(loop)})(0);if(red)frame();
 })();
 </script>
 {% endblock %}
