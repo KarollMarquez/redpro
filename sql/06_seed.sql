@@ -1,5 +1,5 @@
 -- ============================================================================
--- RedPro - Datos de prueba (Seed) migrados a PostgreSQL
+-- NexoPro - Datos de prueba (Seed) migrados a PostgreSQL
 -- Contraseña de todos los usuarios demo: demo123
 -- ============================================================================
 

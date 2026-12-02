@@ -1,65 +1,123 @@
-# RedPro
+# NexoPro — Red profesional y bolsa de empleo
 
-Red profesional construida con **Flask** y **PostgreSQL** (arquitectura en contenedores con Docker + API REST CRUD + lógica programable en base de datos).
+Proyecto Final de Bases de Datos (Uninorte). Aplicación web + API REST sobre **PostgreSQL 16**, desplegada con
+**Docker Compose** en dos contenedores (`app` y `db`). La lógica de negocio vive dentro de la base de datos
+(funciones, procedimientos con transacciones, vistas y triggers) y la aplicación la consume.
 
-Incluye feed de publicaciones, perfiles profesionales y de empresa, ofertas con compatibilidad por habilidades, postulaciones, proyectos, red de contactos con grados de separación y exploración visual del grafo.
+## Cómo levantarlo
+Requisito: Docker Desktop abierto. Nada más (no hay que instalar Python ni PostgreSQL).
 
----
-
-## 1. Arquitectura en contenedores (Docker + docker-compose)
-
-El proyecto cuenta con dos contenedores comunicados mediante la red `redpro_net`:
-- **`db` (`postgres:16-alpine`)**: ejecuta automáticamente al iniciar los scripts de `./sql/`:
-  1. [sql/01_schema.sql](sql/01_schema.sql): modelo relacional normalizado (3FN, 16 tablas).
-  2. [sql/02_programable.sql](sql/02_programable.sql): 3 funciones, 3 procedimientos almacenados con transacciones, 3 vistas y 4 triggers.
-  3. [sql/03_seed.sql](sql/03_seed.sql): datos de prueba representativos (usuario demo: `valentina@demo.com` / `demo123`).
-- **`app` (`Dockerfile`)**: servidor web Flask + Gunicorn + API REST `/api/v1/...`.
-
-### Levantar el proyecto con Docker
-
-```powershell
+```bash
 docker compose up --build
 ```
+La primera vez PostgreSQL tarda ~30 s creando tablas y datos. Luego abre:
 
-Luego abre en tu navegador: `http://localhost:5000`  
-Para verificar salud del servicio y BD: `http://localhost:5000/api/health`
+| Qué | URL |
+|---|---|
+| Aplicación web | http://localhost:5000 |
+| Estado de la API y la base | http://localhost:5000/api/health |
 
-*(Si modificas los archivos de `sql/` y quieres recrear la BD desde cero en Docker, ejecuta `docker compose down -v` y vuelve a correr `docker compose up --build`).*
+Usuario de prueba: **valentina@demo.com** / **demo123**
+Apagar: `docker compose down` · Reiniciar la base desde cero: `docker compose down -v` y volver a subir.
 
----
+> La interfaz usa Tailwind y tipografías desde internet (CDN): conviene tener conexión al exponer.
 
-## 2. Despliegue en la nube (Railway + Supabase)
+## Arquitectura
+```
+Navegador ──HTTP──▶ [ app : Flask + Gunicorn :5000 ] ──red nexopro_net──▶ [ db : PostgreSQL :5432 ]
+                                                                              └─ volumen postgres_data
+```
+- El cliente **solo habla con `app`**; el puerto 5432 no se publica.
+- `app` se conecta a la base con el nombre de servicio `db` como host.
+- Al crear `db`, PostgreSQL ejecuta solo los scripts de `sql/` en orden alfabético.
+- El volumen `postgres_data` conserva los datos aunque se recree el contenedor.
 
-1. Crea un proyecto gratuito en **Supabase** y copia su cadena de conexión PostgreSQL (`DATABASE_URL`).
-2. En el **SQL Editor** de Supabase (o ejecutando `python init_db.py` localmente con `DATABASE_URL` apuntando a Supabase), ejecuta en orden:
+## Estructura
+```
+├── Dockerfile             Railway / despliegue (conecta a Supabase vía DATABASE_URL)
+├── docker-compose.yml
+├── app/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── src/            app.py (web + API) · db.py (conexión) · templates/ (interfaz)
+├── sql/
+│   ├── 01_schema.sql      16 tablas normalizadas (3FN)
+│   ├── 02_functions.sql   3 funciones
+│   ├── 03_procedures.sql  3 procedimientos almacenados
+│   ├── 04_views.sql       3 vistas
+│   ├── 05_triggers.sql    4 triggers
+│   └── 06_seed.sql        datos de prueba (40 usuarios, 15 empresas, 25 ofertas…)
+├── scripts/init_db.py     carga los .sql en una base externa (p. ej. Supabase)
+└── docs/diagrama_er.png   diagrama entidad-relación
+```
+
+## Lógica en la base de datos
+| Tipo | Nombre | Qué hace |
+|---|---|---|
+| Función | `fn_compatibilidad_oferta(usuario, oferta)` | % de habilidades requeridas que el usuario tiene |
+| Función | `fn_conexiones_comunes(a, b)` | Contactos que dos usuarios comparten |
+| Función | `fn_grado_conexion(origen, destino)` | Grados de separación (CTE recursiva) |
+| Procedimiento | `sp_postular_oferta` | Valida y registra una postulación |
+| Procedimiento | `sp_conectar_usuarios` | Conecta dos usuarios en orden canónico y audita |
+| Procedimiento | `sp_crear_oferta_con_requisitos` | Crea la oferta y sus habilidades de forma atómica |
+| Vista | `vw_ofertas_completas` | Oferta + empresa + habilidades requeridas |
+| Vista | `vw_perfiles_resumen` | Perfil + conteos de habilidades, postulaciones y proyectos |
+| Vista | `vw_feed_publicaciones` | Publicaciones con datos del autor |
+| Trigger | `trg_usuario_normalizar` | Normaliza el correo y marca la actualización |
+| Trigger | `trg_auditoria_postulaciones` | Registra cada alta, cambio y baja de postulaciones |
+| Trigger | `trg_actualizar_contador_postulados` | Mantiene `ofertas.total_postulados` |
+| Trigger | `trg_actualizar_contador_conexiones` | Mantiene `usuarios.total_conexiones` |
+
+## API REST (`/api/v1`)
+Todas devuelven JSON. Los datos válidos responden `200/201`; errores: `400` regla incumplida, `404` no existe, `409` duplicado.
+
+| Método | Ruta | Lógica de BD que usa |
+|---|---|---|
+| GET | `/api/health` | Comprueba la conexión |
+| GET · POST | `/api/v1/usuarios` | Vista `vw_perfiles_resumen` · trigger de normalización |
+| GET · PUT · DELETE | `/api/v1/usuarios/<id>` | CRUD de usuario |
+| GET · POST | `/api/v1/ofertas` | `vw_ofertas_completas` + `fn_compatibilidad_oferta` (`?usuario_id=`) · `sp_crear_oferta_con_requisitos` |
+| GET · PUT · DELETE | `/api/v1/ofertas/<id>` | CRUD de oferta |
+| GET · POST | `/api/v1/postulaciones` | `sp_postular_oferta` + triggers de auditoría y contador |
+| PATCH · DELETE | `/api/v1/postulaciones/<usuario_id>/<oferta_id>` | Cambiar estado / retirar |
+| POST · DELETE | `/api/v1/conexiones` | `sp_conectar_usuarios` |
+| GET | `/api/v1/red/distancia?origen=1&destino=5` | `fn_grado_conexion` + `fn_conexiones_comunes` |
+| GET | `/api/v1/auditoria` | Eventos escritos por los triggers |
+
+Ejemplos (PowerShell/terminal):
+```bash
+curl http://localhost:5000/api/v1/ofertas?usuario_id=1
+curl -X POST http://localhost:5000/api/v1/postulaciones -H "Content-Type: application/json" -d '{"usuario_id":1,"oferta_id":3}'
+curl "http://localhost:5000/api/v1/red/distancia?origen=1&destino=5"
+```
+
+## Despliegue en la nube (Railway + Supabase)
+
+La app no usa un SDK de Supabase; se conecta a **PostgreSQL de Supabase** con `DATABASE_URL` y `psycopg`.
+
+1. Crea un proyecto en **Supabase** y copia la cadena de conexión PostgreSQL (`DATABASE_URL`). Preferible la URI de sesión (puerto 5432), no el pooler de transacción.
+2. Carga el esquema en orden. En el **SQL Editor** de Supabase, o con:
+   ```powershell
+   $env:DATABASE_URL="postgresql://..."
+   python scripts/init_db.py
+   ```
+   Eso ejecuta:
    - `sql/01_schema.sql`
-   - `sql/02_programable.sql`
-   - `sql/03_seed.sql`
-3. En **Railway**, selecciona **Deploy from GitHub Repo** (usará el `Dockerfile` automáticamente).
-4. Configura las variables de entorno en Railway:
-   - `DATABASE_URL`: cadena de conexión de Supabase (`postgresql://...`)
-   - `SECRET_KEY`: clave aleatoria generada con `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+   - `sql/02_functions.sql`
+   - `sql/03_procedures.sql`
+   - `sql/04_views.sql`
+   - `sql/05_triggers.sql`
+   - `sql/06_seed.sql`
+3. En **Railway**, **Deploy from GitHub Repo** (usa el `Dockerfile` de la raíz).
+4. Variables en Railway:
+   - `DATABASE_URL`: URI de Supabase (`postgresql://...`)
+   - `SECRET_KEY`: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 
----
+Para correr solo la app en local contra Supabase (sin contenedor `db`):
 
-## 3. API REST CRUD (`/api/v1`)
-
-- `GET /api/health` — Estado de la API y conexión a PostgreSQL
-- `GET /api/v1/usuarios` — Listar perfiles (desde vista `vw_perfiles_resumen`, filtros `?ciudad=` y `?q=`)
-- `GET /api/v1/usuarios/<id>` — Detalle de usuario y habilidades
-- `POST /api/v1/usuarios` — Crear usuario (dispara trigger `trg_usuario_normalizar`)
-- `PUT /api/v1/usuarios/<id>` — Actualizar usuario
-- `DELETE /api/v1/usuarios/<id>` — Eliminar usuario
-- `GET /api/v1/ofertas` — Listar ofertas (desde vista `vw_ofertas_completas`; `?usuario_id=` calcula `fn_compatibilidad_oferta`)
-- `GET /api/v1/ofertas/<id>` — Detalle de oferta
-- `POST /api/v1/ofertas` — Crear oferta y requisitos (`CALL sp_crear_oferta_con_requisitos`)
-- `PUT /api/v1/ofertas/<id>` — Actualizar oferta
-- `DELETE /api/v1/ofertas/<id>` — Eliminar oferta
-- `GET /api/v1/postulaciones` — Listar postulaciones (`?usuario_id=` / `?oferta_id=`)
-- `POST /api/v1/postulaciones` — Postular (`CALL sp_postular_oferta` + triggers de auditoría y conteo)
-- `PATCH /api/v1/postulaciones/<usuario_id>/<oferta_id>` — Actualizar estado de postulación
-- `DELETE /api/v1/postulaciones/<usuario_id>/<oferta_id>` — Retirar postulación
-- `POST /api/v1/conexiones` — Conectar usuarios (`CALL sp_conectar_usuarios`)
-- `DELETE /api/v1/conexiones/<usuario_a>/<usuario_b>` — Eliminar conexión
-- `GET /api/v1/red/distancia?origen=1&destino=5` — Grado de separación (`fn_grado_conexion`) y contactos en común (`fn_conexiones_comunes`)
-- `GET /api/v1/auditoria` — Últimos eventos registrados por triggers en `auditoria_eventos`
+```powershell
+$env:DATABASE_URL="postgresql://..."
+$env:SECRET_KEY="cambia-esta-clave"
+cd app\src
+python app.py
+```

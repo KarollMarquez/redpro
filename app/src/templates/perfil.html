@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, persona, constelacion %}
+{% block c %}
+{% set pasos = [('Titular profesional', p.titular), ('Ciudad', p.ciudad), ('Acerca de ti', p.bio), ('Al menos una habilidad', habs), ('Experiencia laboral', trabajos)] %}
+{% set hechos = pasos|selectattr(1)|list|length %}
+{% set pct = (hechos * 100 / pasos|length)|round|int %}
+
+<!-- ============ Cabecera del perfil ============ -->
+<section class="card !p-0 overflow-hidden mb-6" data-norv>
+ <div class="relative h-44 md:h-56 overflow-hidden" style="background:radial-gradient(ellipse at 15% 20%,rgba(56,189,248,.55),transparent 55%),radial-gradient(ellipse at 85% 80%,rgba(236,72,153,.38),transparent 55%),linear-gradient(135deg,#075985 0%,#4c1d95 100%)">
+  {{ constelacion() }}
+  <span class="absolute right-4 top-4 chip !bg-black/30 backdrop-blur">{{ 'Tu perfil' if es_yo else 'Perfil público' }}</span>
+ </div>
+ <div class="relative px-6 pb-6 md:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+   <div class="-mt-14 md:-mt-16 shrink-0 rounded-full p-1" style="background:var(--accent-gradient)">{{ avatar(p.nombre, true, p.id) }}</div>
+   <div class="flex flex-wrap items-center gap-2 pb-1">
+    {% if es_yo %}
+     <button type="button" id="abrirEditar" class="btn">Editar perfil</button>
+     <a href="/red" class="btn2">Ver mi red</a>
+    {% else %}
+     <form method="post" action="/{{ 'desconectar' if es_con else 'conectar' }}/{{ p.id }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="{{ 'btn2' if es_con else 'btn' }}">{{ 'Quitar conexión' if es_con else 'Conectar' }}</button>
+     </form>
+    {% endif %}
+   </div>
+  </div>
+  <div class="mt-4 min-w-0">
+   <p class="text-xs font-bold uppercase tracking-[.2em] text-primary">Perfil profesional</p>
+   <h1 class="mt-1 text-3xl md:text-5xl font-extrabold">{{ p.nombre }}</h1>
+   <p class="mt-1 text-lg text-slate-200">{{ p.titular or 'Sin titular todavía' }}</p>
+   <div class="mt-3 flex flex-wrap gap-2 text-sm">
+    <span class="chip">📍 {{ p.ciudad or 'Ubicación no registrada' }}</span>
+    <span class="chip">🤝 {{ n_con }} contacto{{ '' if n_con==1 else 's' }}</span>
+    {% if p.experiencia %}<span class="chip">💼 {{ p.experiencia }} año{{ '' if p.experiencia==1 else 's' }} de experiencia</span>{% endif %}
+    {% if not es_yo and es_con %}<span class="chip !border-emerald-400/40 !text-emerald-300">✓ Conectados</span>{% endif %}
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ Estadísticas ============ -->
+<section class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4" data-norv>
+ {% for etiqueta, valor, color in [('Contactos', n_con, '#38bdf8'), ('Habilidades', habs|length, '#8b5cf6'), ('Proyectos', proys|length, '#34d399'), ('Experiencias', trabajos|length, '#fbbf24')] %}
+ <div class="rounded-2xl border-glass p-4 text-center" style="background:var(--card2);border-top:3px solid {{ color }}">
+  <p class="text-3xl font-extrabold" style="color:{{ color }}">{{ valor }}</p>
+  <p class="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">{{ etiqueta }}</p>
+ </div>
+ {% endfor %}
+</section>
+
+{% if es_yo %}
+<!-- ============ Editar información ============ -->
+<details id="editar" class="card mb-6" data-norv>
+ <summary class="cursor-pointer text-sm font-bold text-primary">Editar mi información</summary>
+ <form method="post" action="/perfil/editar" class="mt-4 grid gap-4 md:grid-cols-2">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}">
+  <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Nombre
+   <input class="input-glass mt-1 w-full rounded-xl px-4 py-3 text-base font-normal normal-case tracking-normal" name="nombre" value="{{ p.nombre }}" required></label>
+  <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Titular
+   <input class="input-glass mt-1 w-full rounded-xl px-4 py-3 text-base font-normal normal-case tracking-normal" name="titular" value="{{ p.titular or '' }}" placeholder="Ej. Estudiante de Ingeniería de Sistemas"></label>
+  <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Ciudad
+   <input class="input-glass mt-1 w-full rounded-xl px-4 py-3 text-base font-normal normal-case tracking-normal" name="ciudad" value="{{ p.ciudad or '' }}" placeholder="Ciudad"></label>
+  <label class="text-xs font-bold uppercase tracking-wider text-slate-400 md:col-span-2">Acerca de ti
+   <textarea class="input-glass mt-1 w-full rounded-xl px-4 py-3 text-base font-normal normal-case tracking-normal" name="bio" rows="3" placeholder="Cuéntanos sobre ti">{{ p.bio or '' }}</textarea></label>
+  <div class="md:col-span-2"><button class="btn btn-primary">Guardar cambios</button></div>
+ </form>
+ <form method="post" action="/perfil/eliminar" class="mt-4 border-t border-white/10 pt-4" onsubmit="return confirm('Se borrará tu cuenta y todas tus conexiones. ¿Continuar?')">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn3 !text-rose-300">Eliminar mi cuenta</button>
+ </form>
+</details>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+ <!-- ============ Columna principal ============ -->
+ <div class="space-y-6">
+  <section class="card">
+   <h2 class="text-xl font-bold">Acerca de</h2>
+   {% if p.bio %}<p class="mt-3 whitespace-pre-line leading-relaxed text-slate-300">{{ p.bio }}</p>
+   {% else %}<p class="mt-3 text-sm text-slate-400">{{ 'Aún no has escrito tu presentación. Cuéntale a la comunidad qué haces y qué buscas.' if es_yo else 'Esta persona todavía no ha escrito su presentación.' }}</p>{% endif %}
+  </section>
+
+  <section class="card">
+   <h2 class="text-xl font-bold">Experiencia</h2>
+   <div class="mt-4 space-y-5 border-l-2 border-white/10 pl-5">
+    {% for t in trabajos %}
+    <div class="relative flex items-start justify-between gap-3">
+     <span class="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full" style="background:var(--accent);box-shadow:0 0 12px var(--accent)"></span>
+     <div>
+      <p class="font-bold">{{ t.cargo or 'Colaborador' }}</p>
+      <a class="text-sm font-semibold text-primary hover:text-primary-400" href="/empresa/{{ t.id }}">{{ t.nombre }}</a>
+      <p class="mt-0.5 text-xs text-slate-400">{{ t.periodo or 'Experiencia profesional' }}</p>
+     </div>
+     {% if es_yo %}<form method="post" action="/trabajo/quitar/{{ t.id }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn3 !py-1 text-xs">Quitar</button></form>{% endif %}
+    </div>
+    {% else %}
+    <p class="text-sm text-slate-400">Sin experiencia registrada.</p>
+    {% endfor %}
+   </div>
+   {% if es_yo %}
+   <form method="post" action="/trabajo/agregar" class="mt-5 grid min-w-0 gap-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto]">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <select class="input-glass min-w-0 w-full rounded-xl px-3 py-3" name="empresa_id" required><option value="">Empresa…</option>{% for e in empresas %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select>
+    <input class="input-glass min-w-0 w-full rounded-xl px-3 py-3" name="cargo" placeholder="Cargo">
+    <button class="btn btn-primary whitespace-nowrap">Agregar</button>
+   </form>
+   <p class="mt-2 text-xs text-slate-400">¿Tu empresa no aparece? <a class="underline" href="/empleos">Créala al publicar una oferta</a>.</p>
+   {% endif %}
+  </section>
+
+  <section class="card">
+   <div class="flex items-center justify-between gap-3">
+    <h2 class="text-xl font-bold">Proyectos</h2>
+    <a href="/proyectos" class="text-sm font-bold text-primary hover:text-primary-400">Explorar →</a>
+   </div>
+   <div class="mt-4 grid gap-3 md:grid-cols-2">
+    {% for pr in proys %}
+    <a href="/proyecto/{{ pr.id }}" class="group rounded-xl border border-white/10 p-4 transition-colors hover:border-primary" style="background:rgba(15,23,42,.45)">
+     <p class="font-bold group-hover:text-primary">{{ pr.nombre }}</p>
+     <div class="mt-2 flex flex-wrap gap-2"><span class="chip">{{ pr.rol or 'Participante' }}</span>{% if pr.estado %}<span class="chip !text-emerald-300">{{ pr.estado }}</span>{% endif %}</div>
+    </a>
+    {% else %}
+    <p class="text-sm text-slate-400">Sin proyectos. <a class="underline" href="/proyectos">Explora proyectos</a>.</p>
+    {% endfor %}
+   </div>
+  </section>
+ </div>
+
+ <!-- ============ Columna lateral ============ -->
+ <aside class="space-y-6">
+  {% if es_yo %}
+  <section class="card">
+   <div class="flex items-center justify-between"><h2 class="text-lg font-bold">Fuerza del perfil</h2><span class="text-lg font-extrabold text-primary">{{ pct }}%</span></div>
+   <div class="mt-3 rounded-full bg-white/10"><div class="h-2 rounded-full" style="width:{{ pct }}%;background:var(--accent-gradient)"></div></div>
+   <ul class="mt-4 space-y-2 text-sm">
+    {% for nombre, ok in pasos %}
+    <li class="flex items-center gap-2 {{ 'text-slate-200' if ok else 'text-slate-500' }}"><span class="grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold {{ 'bg-emerald-500/20 text-emerald-300' if ok else 'bg-white/10' }}">{{ '✓' if ok else '·' }}</span>{{ nombre }}</li>
+    {% endfor %}
+   </ul>
+  </section>
+  {% endif %}
+
+  <section class="card">
+   <h2 class="text-lg font-bold">Habilidades</h2>
+   <div class="mt-3 flex flex-wrap gap-2">
+    {% for h in habs %}
+    <span class="chip !border-primary/30 !bg-primary/10 !text-primary">{{ h.nombre }}{% if es_yo %}<form method="post" action="/habilidad/quitar/{{ h.id }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button aria-label="Quitar {{ h.nombre }}" class="ml-1 text-slate-400 hover:text-rose-300">×</button></form>{% endif %}</span>
+    {% else %}<p class="text-sm text-slate-400">Sin habilidades registradas.</p>{% endfor %}
+   </div>
+   {% if es_yo %}
+   <form method="post" action="/habilidad/agregar" class="mt-4 flex gap-2">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <input class="input-glass min-w-0 flex-1 rounded-xl px-4 py-2" name="nombre" list="hl" placeholder="Ej. Python" required>
+    <datalist id="hl">{% for h in todas %}<option value="{{ h.nombre }}">{% endfor %}</datalist>
+    <button class="btn btn-primary">Agregar</button>
+   </form>
+   {% endif %}
+  </section>
+
+  {% if not es_yo and comunes %}
+  <section class="card">
+   <h2 class="text-lg font-bold">Contactos en común</h2>
+   <div class="mt-2 divide-y divide-white/5">{% for c in comunes %}{{ persona(c) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+   <div class="flex items-center justify-between"><h2 class="text-lg font-bold">Contactos</h2>{% if es_yo %}<a href="/red" class="text-sm font-bold text-primary">Ver red →</a>{% endif %}</div>
+   <div class="mt-2 divide-y divide-white/5">
+    {% for c in contactos %}{{ persona(c) }}{% else %}<p class="py-2 text-sm text-slate-400">Aún no hay contactos.</p>{% endfor %}
+   </div>
+   {% if n_con > contactos|length %}<p class="mt-2 text-xs text-slate-400">y {{ n_con - contactos|length }} más…</p>{% endif %}
+  </section>
+ </aside>
+</div>
+
+{% if es_yo %}<script>
+document.getElementById('abrirEditar').addEventListener('click',()=>{const d=document.getElementById('editar');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});});
+</script>{% endif %}
+{% endblock %}

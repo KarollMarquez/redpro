@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% from "_ui.html" import avatar, persona, conectar %}{% block c %}
+<section class="card"><h1 class="h2">Encuentra personas</h1>
+ <form class="mt-3 flex gap-2"><input class="inp min-w-0 flex-1" name="buscar" value="{{ buscar }}" placeholder="Busca por nombre o cargo, por ejemplo: redes"><button class="btn shrink-0">Buscar</button></form>
+ {% if resultados is not none %}<div class="mt-3 divide-y divide-stone-100">{% for r in resultados %}{% call persona(r) %}{% if r.id in ids_con %}<span class="chip">Ya conectados</span>{% else %}{{ conectar(r.id) }}{% endif %}{% endcall %}{% else %}<p class="py-3 text-sm text-stone-500">No encontramos a nadie con “{{ buscar }}”.</p>{% endfor %}</div>{% endif %}</section>
+
+<section class="card overflow-hidden !p-0" data-norv>
+ <div class="flex flex-wrap items-center gap-3 border-b border-white/10 p-5">
+  <div class="mr-auto"><p class="text-xs font-bold uppercase tracking-[.2em] text-primary">Tu grafo personal</p><h2 class="h2 mt-1">Tu red a dos saltos</h2>
+   <p id="mired-conteo" class="text-sm text-slate-400">Cargando tu red…</p></div>
+  <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-300">
+   <span class="chip"><i class="h-2.5 w-2.5 rounded-full" style="background:#ec4899"></i>Tú</span>
+   <span class="chip"><i class="h-2.5 w-2.5 rounded-full" style="background:#38bdf8"></i>Tus contactos</span>
+   <span class="chip"><i class="h-2.5 w-2.5 rounded-full" style="background:#8b5cf6"></i>Contactos de tus contactos</span>
+  </div>
+ </div>
+ <div class="grid md:grid-cols-[1fr_300px]">
+  <div id="mired" class="gz" style="height:460px"></div>
+  <aside id="mired-panel" class="max-h-[460px] overflow-y-auto border-t border-white/10 p-5 text-sm md:border-l md:border-t-0"></aside>
+ </div>
+</section>
+{% include "_graph.html" %}
+<style>#mired{position:relative;z-index:5;touch-action:none}#mired canvas{outline:none}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const {esc,nodo,arista,foto}=NX,CSRF={{ csrf()|tojson }},CL=['#ec4899','#38bdf8','#8b5cf6'],ET=['Eres tú','Contacto directo','A un contacto de distancia'],$=s=>document.getElementById(s);
+ const INI='<p class="font-bold text-slate-100">Explora tu red</p><p class="mt-1 text-slate-400">Haz clic en una persona para ver quién es y cómo llegas a ella. Arrastra los círculos para moverlos y usa la rueda para acercar. Los nodos grandes tienen más conexiones.</p>';
+ $('mired-panel').innerHTML=INI;
+ fetch('/api/mired').then(r=>r.json()).then(d=>{
+  const by={},P={};
+  d.nodos.forEach(n=>{by[n.id]=n;P[n.id]={tipo:'Usuario',label:n.nombre.split(' ')[0],foto:foto(n.id),color:CL[n.grado],yo:n.grado===0,small:n.grado===2,size:n.grado===0?30:13+Math.min(n.grado_total,8)*1.6}});
+  $('mired-conteo').textContent=d.nodos.filter(n=>n.grado===1).length+' contactos directos y '+d.nodos.filter(n=>n.grado===2).length+' personas a un contacto de distancia';
+  const toca=a=>a.a===d.yo||a.b===d.yo,dfl=a=>toca(a)?{hi:true,col:'#38bdf8'}:{};
+  const nodos=new vis.DataSet(d.nodos.map(n=>({id:n.id,title:n.nombre+' · '+(n.titular||''),x:Math.random()*400-200,y:Math.random()*400-200,...nodo('Usuario',P[n.id].label,P[n.id])})));
+  const aristas=new vis.DataSet(d.aristas.map((a,i)=>({id:i,from:a.a,to:a.b,...arista(dfl(a))})));
+  const cont=$('mired');
+  const red=new vis.Network(cont,{nodes:nodos,edges:aristas},{
+   autoResize:true,
+   // la física solo sirve para acomodar los nodos al cargar; luego se apaga y el mapa queda fijo e interactivo
+   physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-140,centralGravity:.012,springLength:130,springConstant:.06,avoidOverlap:1,damping:.6},stabilization:{enabled:true,iterations:350,updateInterval:50,fit:true}},
+   interaction:{hover:true,tooltipDelay:120,dragNodes:true,dragView:true,zoomView:true,selectable:true,multiselect:false,navigationButtons:false},
+   edges:{smooth:false}
+  });
+  red.once('stabilizationIterationsDone',()=>{red.setOptions({physics:{enabled:false}});red.fit({animation:{duration:700}})});
+  setTimeout(()=>{red.setOptions({physics:{enabled:false}});red.fit()},4000); // respaldo
+  addEventListener('resize',()=>{red.redraw();red.fit()});
+
+  // cursor de mano sobre los círculos
+  red.on('hoverNode',()=>{cont.style.cursor='pointer'});
+  red.on('blurNode',()=>{cont.style.cursor='default'});
+  red.on('dragStart',p=>{if(p.nodes.length)cont.style.cursor='grabbing'});
+  red.on('dragEnd',()=>{cont.style.cursor='default'});
+
+  // partículas de luz sobre las aristas activas (animación decorativa; nunca debe romper la interacción)
+  const mias=d.aristas.filter(toca).map(a=>({from:a.a,to:a.b,col:'rgba(236,72,153,.9)'}));let act=mias,t=0;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   red.on('afterDrawing',ctx=>{try{t+=.011;const pos=red.getPositions([...Object.keys(by).map(Number)]);
+    act.forEach((e,i)=>{const a=pos[e.from],b=pos[e.to];if(!a||!b)return;const k=(t*(1+(i%3)*.25)+i*.37)%1,x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,g=ctx.createRadialGradient(x,y,0,x,y,9);
+     g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,e.col||'rgba(56,189,248,.8)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,9,0,6.283);ctx.fill()});
+    const yo=pos[d.yo];if(yo){const s=Math.sin(t*6);ctx.strokeStyle='rgba(236,72,153,'+(.5+s*.3)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(yo.x,yo.y,P[d.yo].size+8+s*4,0,6.283);ctx.stroke()}}catch(e){}});
+   let ult=0;(function loop(ts){if(!document.hidden&&ts-ult>33){ult=ts;try{red.redraw()}catch(e){}}requestAnimationFrame(loop)})(0);
+  }
+
+  function pintar(vec,s){nodos.update(d.nodos.map(n=>({id:n.id,...nodo('Usuario',P[n.id].label,{...P[n.id],dim:vec&&!vec.has(n.id)})})));
+   aristas.update(d.aristas.map((a,i)=>({id:i,...arista(vec?((a.a===s||a.b===s)?{hi:true,col:'#fbbf24'}:{dim:true}):dfl(a))})))}
+  function mostrar(id){
+   const n=by[id];if(!n)return;
+   const ady=d.aristas.filter(a=>a.a===n.id||a.b===n.id).map(a=>a.a===n.id?a.b:a.a),vec=new Set([n.id,...ady]);
+   pintar(vec,n.id);act=ady.map(o=>({from:n.id,to:o,col:'rgba(251,191,36,.9)'}));
+   const puente=n.grado===2?ady.filter(i=>d.aristas.some(a=>(a.a===d.yo&&a.b===i)||(a.b===d.yo&&a.a===i))).map(i=>by[i].nombre):[];
+   let h='<p class="text-xs font-bold uppercase tracking-wider" style="color:'+CL[n.grado]+'">'+ET[n.grado]+'</p><p class="mt-1 text-lg font-extrabold">'+esc(n.nombre)+'</p><p class="text-slate-400">'+esc(n.titular||'')+'</p>';
+   if(n.habilidades&&n.habilidades.length)h+='<div class="mt-3 flex flex-wrap gap-1.5">'+n.habilidades.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>';
+   h+='<p class="mt-3 text-slate-300">'+n.grado_total+' conexiones en NexoPro</p>';
+   if(puente.length)h+='<p class="mt-3 rounded-xl border border-sky-400/30 bg-sky-500/10 p-3 text-xs font-semibold text-sky-100">Puedes llegar a '+esc(n.nombre.split(' ')[0])+' a través de '+puente.map(esc).join(' o ')+'.</p>';
+   h+='<div class="mt-4 flex flex-wrap gap-2"><a class="btn2" href="/usuario/'+n.id+'">Ver perfil</a>'+(n.grado===2?'<form method="post" action="/conectar/'+n.id+'"><input type="hidden" name="_csrf" value="'+esc(CSRF)+'"><button class="btn">Conectar</button></form>':'')+'</div>';
+   $('mired-panel').innerHTML=h;}
+  function limpiar(){pintar(null);act=mias;$('mired-panel').innerHTML=INI}
+  // clic en un círculo: usa la selección propia de vis (más fiable que leer las coordenadas del clic)
+  red.on('selectNode',p=>{if(p.nodes.length)mostrar(p.nodes[0])});
+  red.on('deselectNode',()=>{limpiar()});
+  red.on('click',p=>{if(p.nodes.length)mostrar(p.nodes[0]);else limpiar()});
+ }).catch(()=>{$('mired-conteo').textContent='No se pudo cargar tu red.'});
+});
+</script>
+<div class="grid gap-5 md:grid-cols-2">
+<section class="card"><h2 class="h2">Mis contactos ({{ contactos|length }})</h2>
+ {% for c in contactos %}{{ persona(c) }}{% else %}<p class="py-3 text-sm text-stone-500">Todavía no tienes contactos. Busca personas arriba o conecta con las sugerencias.</p>{% endfor %}</section>
+<section class="card"><h2 class="h2">Personas con tus habilidades</h2>
+ {% for s in similares %}{% call persona(s) %}<div class="flex flex-wrap items-center gap-2"><span class="chip">{{ s.hab }}</span>{% if s.id not in ids_con %}{{ conectar(s.id) }}{% endif %}</div>{% endcall %}
+ {% else %}<p class="py-3 text-sm text-stone-500">Agrega habilidades a tu perfil para ver coincidencias.</p>{% endfor %}
+ </section></div>
+<section class="card"><h2 class="h2">¿Qué contactos tenemos en común?</h2>
+ <form class="mt-3 flex gap-2"><select name="otro" class="inp min-w-0 flex-1" required><option value="">Elige a una persona…</option>{% for p in personas %}<option value="{{ p.id }}" {{ 'selected' if otro==p.id }}>{{ p.nombre }}</option>{% endfor %}</select><button class="btn shrink-0">Comparar</button></form>
+ {% if comunes is not none %}<div class="mt-5 rounded-2xl bg-slate-50 p-5"><div class="flex flex-wrap items-center justify-center gap-3"><div class="flex w-28 flex-col items-center gap-2 text-center">{{ avatar(yo.nombre, false, yo.id) }}<span class="text-xs font-bold">{{ yo.nombre }}</span></div><div class="h-px w-8 bg-teal-300"></div><div class="flex max-w-md flex-wrap justify-center gap-3">{% for c in comunes %}<a href="/usuario/{{ c.id }}" class="flex w-24 flex-col items-center gap-1 text-center hover:text-teal-700">{{ avatar(c.nombre, false, c.id) }}<span class="text-xs font-semibold">{{ c.nombre }}</span></a>{% else %}<p class="text-sm text-stone-500">No tienen contactos en común todavía.</p>{% endfor %}</div>{% if otro_nombre %}<div class="h-px w-8 bg-teal-300"></div><div class="flex w-28 flex-col items-center gap-2 text-center">{{ avatar(otro_nombre, false, otro) }}<span class="text-xs font-bold">{{ otro_nombre }}</span></div>{% endif %}</div><p class="mt-4 text-center text-xs font-semibold uppercase tracking-wider text-teal-700">Tu red → contactos compartidos → otra persona</p></div>{% endif %}
+ </section>
+<section class="card"><h2 class="h2">¿Cuál es el camino más corto hacia una persona o empresa?</h2>
+ <form class="mt-3 flex gap-2"><select name="destino" class="inp min-w-0 flex-1" required><option value="">Elige un destino…</option>
+  <optgroup label="Personas">{% for p in personas %}<option value="u:{{ p.id }}" {{ 'selected' if destino=='u:%d'%p.id }}>{{ p.nombre }}</option>{% endfor %}</optgroup>
+  <optgroup label="Empresas">{% for e in empresas %}<option value="e:{{ e.id }}" {{ 'selected' if destino=='e:%d'%e.id }}>{{ e.nombre }}</option>{% endfor %}</optgroup></select><button class="btn">Buscar ruta</button></form>
+ {% if destino %}<div class="mt-4 flex flex-wrap items-center gap-2">
+  {% if ruta %}{% for s in ruta %}{% if s.rel %}<span class="text-xs font-bold text-teal-700">— {{ s.rel|lower|replace('_',' ') }} →</span>{% endif %}
+  <span class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold shadow-sm {{ {'u':'text-teal-900','e':'text-amber-900','p':'text-emerald-900','o':'text-rose-900'}[s.t] }}">{{ s.n }}</span>{% endfor %}
+  <span class="ml-2 text-sm text-stone-600">({{ ruta|length - 1 }} salto{{ '' if ruta|length==2 }}{{ 's' if ruta|length!=2 }})</span>
+  {% else %}<p class="text-sm text-stone-500">No existe una ruta entre ustedes todavía. Conecta con más personas para crear una.</p>{% endif %}</div>{% endif %}
+ </section>
+{% endblock %}

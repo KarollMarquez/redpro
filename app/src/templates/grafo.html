@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block c %}
+<section class="hero mb-6 rounded-3xl p-8 md:p-10">
+ <p class="text-sm font-bold uppercase tracking-[.2em] text-primary">Grafo completo de la red</p>
+ <h1 class="mt-2 text-4xl font-extrabold">Mapa de conexiones</h1>
+ <p class="mt-2 max-w-2xl text-slate-300">Personas, empresas, habilidades, proyectos y ofertas en un solo mapa vivo. Haz clic en un nodo para ver sus relaciones y el camino más corto desde ti.</p>
+</section>
+<div class="grid gap-5 lg:grid-cols-[1fr_350px]">
+ <div class="card relative overflow-hidden !p-0">
+  <div id="red" class="gz" style="height:72vh;min-height:520px"></div>
+  <div id="carga" class="absolute inset-0 grid place-items-center bg-slate-950/70 backdrop-blur"><div class="text-center"><div class="spin mx-auto"></div><p class="mt-3 text-sm text-slate-300">Tejiendo la red…</p></div></div>
+  <div class="absolute bottom-3 left-3 flex gap-2"><button id="bAj" class="btn2 !px-3 !py-1.5 text-xs">Ajustar vista</button><button id="bFis" class="btn2 !px-3 !py-1.5 text-xs">Congelar</button></div>
+  <p id="stats" class="absolute bottom-3 right-4 text-xs text-slate-400"></p>
+ </div>
+ <aside class="space-y-4">
+  <div class="card"><label class="text-xs font-bold uppercase tracking-wider text-slate-400">Buscar</label>
+   <input id="q" class="inp mt-2" placeholder="Nombre, empresa, habilidad…" autocomplete="off"><div id="res" class="mt-2"></div>
+   <button id="bYo" class="btn mt-3 w-full">Centrar en mí</button></div>
+  <div class="card"><h2 class="h2 mb-3">Filtros</h2><div id="fil" class="flex flex-wrap gap-2"></div></div>
+  <div class="card max-h-[46vh] overflow-y-auto" id="panel"></div>
+ </aside>
+</div>
+{% include "_graph.html" %}
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const {TIPOS,esc,nodo,arista,foto,vivo}=NX,$=s=>document.querySelector(s);
+const VACIO='<p class="text-sm text-slate-400">Haz clic en un nodo para ver con qué se conecta. Arrastra para moverlo y usa la rueda para acercar.</p>';
+$('#panel').innerHTML=VACIO;
+fetch('/api/grafo').then(r=>r.json()).then(d=>{
+ const key=(t,i)=>t+'-'+i,ady={},P={},info={},YO=key('Usuario',d.yo);
+ d.aristas.forEach((a,i)=>{const x=key(a.ta,a.ia),y=key(a.tb,a.ib);(ady[x]=ady[x]||[]).push({o:y,rel:a.rel,e:i});(ady[y]=ady[y]||[]).push({o:x,rel:a.rel,e:i});});
+ d.nodos.forEach(n=>{const id=key(n.tipo,n.id),g=(ady[id]||[]).length;info[id]=n;
+  P[id]={tipo:n.tipo,label:n.nombre,foto:n.tipo==='Usuario'?foto(n.id):null,size:(n.tipo==='Usuario'?15:9)+Math.min(g,14)*1.3+(id===YO?8:0),yo:id===YO,small:n.tipo!=='Usuario'};});
+ const nodos=new vis.DataSet(Object.keys(P).map(id=>({id,title:info[id].nombre,x:Math.random()*30-15,y:Math.random()*30-15,...nodo(P[id].tipo,P[id].label,P[id])})));
+ const aristas=new vis.DataSet(d.aristas.map((a,i)=>({id:i,from:key(a.ta,a.ia),to:key(a.tb,a.ib),...arista()})));
+ const red=new vis.Network($('#red'),{nodes:nodos,edges:aristas},{physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-60,springLength:105,springConstant:.06,avoidOverlap:.6,damping:.5},minVelocity:.6,stabilization:false},interaction:{hover:true,tooltipDelay:120,hideEdgesOnDrag:true},edges:{smooth:false}});
+ const par=i=>({from:key(d.aristas[i].ta,d.aristas[i].ia),to:key(d.aristas[i].tb,d.aristas[i].ib)});
+ const base=d.aristas.map((a,i)=>par(i)).filter((e,i)=>i%Math.ceil(d.aristas.length/45)===0);
+ let act=base;vivo(red,()=>act,{id:YO,r:P[YO]?P[YO].size:20});
+ $('#stats').textContent=d.nodos.length+' nodos · '+d.aristas.length+' relaciones';
+ setTimeout(()=>{$('#carga').style.display='none'},700);setTimeout(()=>red.fit({animation:{duration:900}}),1900);
+ red.once('stabilized',()=>red.fit({animation:{duration:900}}));
+
+ function pintar(vec,eh,cam){
+  nodos.update(Object.keys(P).map(id=>({id,...nodo(P[id].tipo,P[id].label,{...P[id],dim:vec&&!vec.has(id)})})));
+  aristas.update(d.aristas.map((a,i)=>({id:i,...arista({hi:eh&&eh.has(i),dim:eh&&!eh.has(i),col:cam&&cam.has(i)?'#ec4899':null}),label:eh&&eh.has(i)?a.rel.toLowerCase().replace(/_/g,' '):'',font:{size:10,color:'#cbd5e1',strokeWidth:3,strokeColor:'#0b1220'}})));
+ }
+ function ruta(a,b){const prev={[a]:null},q=[a];
+  while(q.length){const x=q.shift();if(x===b)break;(ady[x]||[]).forEach(v=>{if(!(v.o in prev)){prev[v.o]={x,e:v.e};q.push(v.o)}})}
+  if(!(b in prev))return null;const ns=[b],es=[];let c=b;while(prev[c]){es.push(prev[c].e);c=prev[c].x;ns.push(c)}return {ns:ns.reverse(),es};}
+ const RUTA={Usuario:'/usuario/',Empresa:'/empresa/',Oferta:'/empleo/',Proyecto:'/proyecto/'};
+ function panel(id,r){const n=info[id],t=TIPOS[n.tipo],gr={};(ady[id]||[]).forEach(v=>{(gr[v.rel]=gr[v.rel]||[]).push(v.o)});
+  let h='<p class="text-xs font-bold uppercase tracking-wider" style="color:'+t.c+'">'+t.n.replace(/s$/,'')+'</p><h3 class="mt-1 text-xl font-extrabold">'+esc(n.nombre)+'</h3>'+(n.detalle?'<p class="text-sm text-slate-400">'+esc(n.detalle)+'</p>':'')+'<p class="mt-3 text-sm font-bold">'+(ady[id]||[]).length+' conexiones</p>';
+  if(r&&r.ns.length>1)h+='<div class="mt-3 rounded-xl border border-pink-400/30 bg-pink-500/10 p-3 text-xs"><b class="text-pink-300">Camino desde ti · '+(r.ns.length-1)+' salto(s)</b><p class="mt-1 text-slate-200">'+r.ns.map(x=>esc(info[x].nombre.split(' ')[0])).join(' → ')+'</p></div>';
+  for(const rel in gr)h+='<p class="mt-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">'+rel.toLowerCase().replace(/_/g,' ')+'</p><div class="mt-1 flex flex-wrap gap-1.5">'+gr[rel].slice(0,12).map(o=>'<button data-id="'+o+'" class="chip hover:border-sky-400">'+esc(info[o].nombre)+'</button>').join('')+(gr[rel].length>12?'<span class="chip">+'+(gr[rel].length-12)+'</span>':'')+'</div>';
+  if(RUTA[n.tipo])h+='<a href="'+RUTA[n.tipo]+n.id+'" class="btn2 mt-4 w-full">Ver página</a>';
+  $('#panel').innerHTML=h;}
+ function sel(id){const vec=new Set([id]),eh=new Set(),cam=new Set();(ady[id]||[]).forEach(v=>{vec.add(v.o);eh.add(v.e)});
+  const r=id!==YO?ruta(YO,id):null;if(r){r.ns.forEach(n=>vec.add(n));r.es.forEach(e=>{eh.add(e);cam.add(e)})}
+  pintar(vec,eh,cam);act=[...eh].map(i=>({...par(i),col:cam.has(i)?'rgba(236,72,153,.9)':'rgba(56,189,248,.85)'}));panel(id,r);}
+ const ir=id=>{if(!(id in P))return;sel(id);red.focus(id,{scale:1.1,animation:{duration:700,easingFunction:'easeInOutQuad'}})};
+ red.on('click',p=>{if(p.nodes.length)sel(p.nodes[0]);else{pintar(null,null,null);act=base;$('#panel').innerHTML=VACIO}});
+ $('#panel').onclick=e=>{const b=e.target.closest('[data-id]');if(b)ir(b.dataset.id)};
+
+ const activos=new Set(Object.keys(TIPOS)),cnt={};Object.values(info).forEach(n=>cnt[n.tipo]=(cnt[n.tipo]||0)+1);
+ $('#fil').innerHTML=Object.entries(TIPOS).map(([k,t])=>'<button data-t="'+k+'" class="chip" style="border-color:'+t.c+'66"><i style="width:9px;height:9px;border-radius:50%;background:'+t.c+';display:inline-block"></i>'+t.n+' · '+(cnt[k]||0)+'</button>').join('');
+ $('#fil').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;activos.has(k)?activos.delete(k):activos.add(k);b.style.opacity=activos.has(k)?1:.35;nodos.update(Object.keys(P).map(id=>({id,hidden:!activos.has(P[id].tipo)})))};
+ $('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase(),R=$('#res');if(!v){R.innerHTML='';return}
+  const m=Object.keys(info).filter(id=>info[id].nombre.toLowerCase().includes(v)).slice(0,6);
+  R.innerHTML=m.map(id=>'<button data-id="'+id+'" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5"><i style="width:9px;height:9px;border-radius:50%;background:'+TIPOS[info[id].tipo].c+'"></i>'+esc(info[id].nombre)+'<span class="ml-auto text-xs text-slate-500">'+TIPOS[info[id].tipo].n.replace(/s$/,'')+'</span></button>').join('')||'<p class="px-2 text-xs text-slate-500">Sin resultados</p>';};
+ $('#res').onclick=e=>{const b=e.target.closest('[data-id]');if(b){ir(b.dataset.id);$('#res').innerHTML='';$('#q').value=''}};
+ $('#bYo').onclick=()=>ir(YO);$('#bAj').onclick=()=>red.fit({animation:{duration:700}});
+ let fis=true;$('#bFis').onclick=e=>{fis=!fis;red.setOptions({physics:{enabled:fis}});e.target.textContent=fis?'Congelar':'Animar'};
+}).catch(()=>{$('#carga').innerHTML='<p class="text-sm text-slate-300">No se pudo cargar el grafo. Recarga la página.</p>'});
+});
+</script>
+{% endblock %}

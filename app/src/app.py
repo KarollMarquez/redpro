@@ -1,4 +1,4 @@
-"""RedPro: red profesional sobre PostgreSQL + Flask (Web + API REST CRUD).
+"""NexoPro: red profesional sobre PostgreSQL + Flask (Web + API REST CRUD).
 Ejecutar: python init_db.py && python app.py (o mediante docker-compose)
 """
 import os
@@ -313,6 +313,10 @@ def login(f):
     def w(*a, **k):
         if "uid" not in session or not q1("SELECT id FROM usuarios WHERE id = %s", (session["uid"],)):
             session.clear()
+            if request.method == "GET" and not request.path.startswith("/api/"):
+                session["next"] = request.path
+                flash("Inicia sesión para entrar a esta sección.", "ok")
+                return redirect("/login")
             return redirect("/")
         return f(*a, **k)
 
@@ -368,8 +372,9 @@ def ingresar():
     u = q1("SELECT id, clave FROM usuarios WHERE email = %s", (email,))
     if u and check_password_hash(u["clave"], request.form["clave"]):
         INTENTOS.pop(email, None)
+        destino = session.pop("next", "/inicio")
         session["uid"] = u["id"]
-        return redirect("/inicio")
+        return redirect(destino)
     INTENTOS[email] = (INTENTOS.get(email, (0, 0))[0] + 1, time.time())
     flash("Correo o contraseña incorrectos.", "err")
     return redirect("/login")
@@ -502,6 +507,14 @@ def usuario(id):
         n_con=p["total_conexiones"],
         es_con=es_con,
         comunes=q(S["comunes"], {"u": u, "o": id}) if id != u else [],
+        contactos=q(
+            """SELECT u.id, u.nombre, u.titular
+               FROM conexiones c
+               JOIN usuarios u ON u.id = CASE WHEN c.usuario_a_id = %s THEN c.usuario_b_id ELSE c.usuario_a_id END
+               WHERE c.usuario_a_id = %s OR c.usuario_b_id = %s
+               ORDER BY u.nombre LIMIT 6""",
+            (id, id, id),
+        ),
         empresas=q("SELECT id, nombre FROM empresas ORDER BY nombre"),
         todas=q("SELECT nombre FROM habilidades ORDER BY nombre"),
     )
@@ -1165,7 +1178,7 @@ def api_oferta_create():
         oferta = q1("SELECT * FROM vw_ofertas_completas WHERE id = %s", (res["p_oferta_id"],))
         return jsonify(data=oferta), 201
     except Exception as exc:
-        return jsonify(error=str(exc)), 400
+        return jsonify(error=_limpio(exc)), 400
 
 
 @app.put("/api/v1/ofertas/<int:id>")
@@ -1223,6 +1236,11 @@ def api_postulaciones_list():
     return jsonify(data=rows, total=len(rows))
 
 
+def _limpio(exc):
+    """Quita los detalles internos de PostgreSQL (CONTEXT: ...) de los mensajes de error."""
+    return str(exc).split("\nCONTEXT")[0].strip()
+
+
 @app.post("/api/v1/postulaciones")
 def api_postulacion_create():
     data = request.get_json(silent=True) or {}
@@ -1230,12 +1248,14 @@ def api_postulacion_create():
     oid = data.get("oferta_id")
     if not uid or not oid:
         return jsonify(error="Se requieren usuario_id y oferta_id"), 400
+    if q1("SELECT 1 AS ok FROM postulaciones WHERE usuario_id = %s AND oferta_id = %s", (int(uid), int(oid))):
+        return jsonify(error="Este usuario ya se postuló a esta oferta"), 409
     try:
         x("CALL sp_postular_oferta(%s, %s, %s)", (int(uid), int(oid), data.get("estado") or "Enviada"))
         row = q1("SELECT * FROM postulaciones WHERE usuario_id = %s AND oferta_id = %s", (int(uid), int(oid)))
         return jsonify(data=row), 201
     except Exception as exc:
-        return jsonify(error=str(exc)), 400
+        return jsonify(error=_limpio(exc)), 400
 
 
 @app.patch("/api/v1/postulaciones/<int:usuario_id>/<int:oferta_id>")
@@ -1275,7 +1295,7 @@ def api_conexion_create():
         x("CALL sp_conectar_usuarios(%s, %s)", (int(a), int(b)))
         return jsonify(status="conectados", usuario_a_id=min(int(a), int(b)), usuario_b_id=max(int(a), int(b))), 201
     except Exception as exc:
-        return jsonify(error=str(exc)), 400
+        return jsonify(error=_limpio(exc)), 400
 
 
 @app.delete("/api/v1/conexiones/<int:usuario_a>/<int:usuario_b>")

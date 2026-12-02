@@ -1,11 +1,13 @@
-"""Capa de acceso a PostgreSQL para RedPro usando psycopg 3."""
+"""Capa de acceso a PostgreSQL para NexoPro (psycopg 3).
+Usa DATABASE_URL: Postgres local (Docker) o la URI de Supabase.
+"""
 import os
 import psycopg
 from psycopg.rows import dict_row
 
 
 def get_database_url():
-    url = os.getenv("DATABASE_URL", "postgresql://redpro:redpro@localhost:5432/redpro")
+    url = os.getenv("DATABASE_URL", "postgresql://nexopro:nexopro@localhost:5432/nexopro")
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
     return url

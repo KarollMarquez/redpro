@@ -1,5 +1,8 @@
 .git
+.continue
 .env
 __pycache__
 *.pyc
 postgres_data
+docs
+seed.cypher

@@ -1,44 +1,46 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: redpro_db
+    container_name: nexopro_db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-redpro}
-      POSTGRES_USER: ${POSTGRES_USER:-redpro}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-redpro}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB:-nexopro}
+      POSTGRES_USER: ${POSTGRES_USER:-nexopro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexopro}
+    # El puerto 5432 NO se publica: el cliente solo habla con la app, nunca con la base de datos.
+    # (Para depurar: descomenta las 2 lineas siguientes)
+    # ports:
+    #   - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-redpro} -d ${POSTGRES_DB:-redpro}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexopro} -d ${POSTGRES_DB:-nexopro}"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - redpro_net
+      - nexopro_net
 
   app:
-    build: .
-    container_name: redpro_app
+    build: ./app
+    container_name: nexopro_app
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-redpro}:${POSTGRES_PASSWORD:-redpro}@db:5432/${POSTGRES_DB:-redpro}
-      SECRET_KEY: ${SECRET_KEY:-clave-local-de-desarrollo-redpro}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nexopro}:${POSTGRES_PASSWORD:-nexopro}@db:5432/${POSTGRES_DB:-nexopro}
+      SECRET_KEY: ${SECRET_KEY:-clave-local-de-desarrollo-nexopro}
       PORT: 5000
     ports:
       - "5000:5000"
     networks:
-      - redpro_net
+      - nexopro_net
 
 volumes:
   postgres_data:
 
 networks:
-  redpro_net:
+  nexopro_net:
     driver: bridge

@@ -1,5 +1,5 @@
 -- ============================================================================
--- RedPro - Esquema Relacional Normalizado (3FN) en PostgreSQL
+-- NexoPro - Esquema Relacional Normalizado (3FN) en PostgreSQL
 -- Proyecto Final - Bases de Datos (Curso 2424)
 -- ============================================================================
 
