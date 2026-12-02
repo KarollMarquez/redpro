@@ -23,29 +23,29 @@
     <form method="post" action="/empresa/panel/perfil" class="panel-body space-y-4">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <label class="field">Nombre de la empresa
-        <input name="nombre" value="{{ empresa.nombre }}" maxlength="100" required>
+        <input name="nombre" class="inp" value="{{ empresa.nombre }}" maxlength="100" required>
       </label>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="field">Sector
-          <input name="sector" value="{{ empresa.sector or '' }}" maxlength="80" placeholder="Ej. Software B2B">
+          <input name="sector" class="inp" value="{{ empresa.sector or '' }}" maxlength="80" placeholder="Ej. Software B2B">
         </label>
         <label class="field">Ciudad
-          <input name="ciudad" value="{{ empresa.ciudad or '' }}" maxlength="60" placeholder="Ej. Barranquilla">
+          <input name="ciudad" class="inp" value="{{ empresa.ciudad or '' }}" maxlength="60" placeholder="Ej. Barranquilla">
         </label>
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="field">Tamaño
-          <input name="tamano" value="{{ empresa.tamano or '' }}" maxlength="30" placeholder="Ej. 51-200">
+          <input name="tamano" class="inp" value="{{ empresa.tamano or '' }}" maxlength="30" placeholder="Ej. 51-200">
         </label>
         <label class="field">Año de fundación
-          <input name="fundada" value="{{ empresa.fundada or '' }}" maxlength="20" placeholder="Ej. 2019">
+          <input name="fundada" class="inp" value="{{ empresa.fundada or '' }}" maxlength="20" placeholder="Ej. 2019">
         </label>
       </div>
       <label class="field">Sitio web
-        <input name="sitio_web" value="{{ empresa.sitio_web or '' }}" maxlength="200" placeholder="https://tuempresa.com">
+        <input name="sitio_web" class="inp" value="{{ empresa.sitio_web or '' }}" maxlength="200" placeholder="https://tuempresa.com">
       </label>
       <label class="field">Descripción
-        <textarea name="descripcion" rows="5" maxlength="2000" placeholder="Qué hace tu empresa, su misión y por qué es un buen lugar para trabajar.">{{ empresa.descripcion or '' }}</textarea>
+        <textarea name="descripcion" class="inp" rows="5" maxlength="2000" placeholder="Qué hace tu empresa, su misión y por qué es un buen lugar para trabajar.">{{ empresa.descripcion or '' }}</textarea>
       </label>
 
       <div class="border-t border-[var(--line)] pt-4">
@@ -53,10 +53,10 @@
         <p class="text-xs muted mt-1">Visible para los candidatos en el panel.</p>
         <div class="mt-3 grid gap-4 sm:grid-cols-2">
           <label class="field">Nombre
-            <input name="contacto" value="{{ recruiter.nombre }}" maxlength="80">
+            <input name="contacto" class="inp" value="{{ recruiter.nombre }}" maxlength="80">
           </label>
           <label class="field">Cargo
-            <input name="cargo_empresa" value="{{ recruiter.cargo_empresa or '' }}" maxlength="100" placeholder="Ej. Líder de Talento">
+            <input name="cargo_empresa" class="inp" value="{{ recruiter.cargo_empresa or '' }}" maxlength="100" placeholder="Ej. Líder de Talento">
           </label>
         </div>
         <label class="field mt-4">Correo de la cuenta

@@ -167,12 +167,13 @@ main.wrap{padding-top:28px;padding-bottom:64px;min-height:calc(100vh - 210px)}
 .role-talent{background:rgba(56,189,248,.1);color:#7dd3fc;border:1px solid rgba(56,189,248,.24)}
 
 /* ---------- forms ---------- */
-.input-glass,.inp,input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],textarea{
+/* Todos los inputs y selects nativos: estilo oscuro consistente */
+.input-glass,.inp,input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],textarea,select{
   width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:10px;
   background:rgba(15,23,42,.85);color:var(--text);padding:11px 16px;font-size:14px;
 }
-input::placeholder,textarea::placeholder{color:rgba(148,163,184,.55)}
-input:focus,textarea:focus,.input-glass:focus,.inp:focus{border-color:rgba(56,189,248,.8);box-shadow:0 0 0 4px rgba(56,189,248,.18);outline:none;background:rgba(15,23,42,.95)}
+input::placeholder,textarea::placeholder,select::placeholder{color:rgba(148,163,184,.55)}
+input:focus,textarea:focus,.input-glass:focus,.inp:focus,select:focus{border-color:rgba(56,189,248,.8);box-shadow:0 0 0 4px rgba(56,189,248,.18);outline:none;background:rgba(15,23,42,.95)}
 textarea{resize:vertical}
 label.field{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 label.field > input,label.field > textarea,label.field > .nx-select{margin-top:6px;text-transform:none;letter-spacing:normal;font-weight:400}
@@ -191,6 +192,7 @@ select{color-scheme:dark}
 }
 .nx-select-btn:hover{border-color:rgba(148,163,184,.5)}
 .nx-select.open .nx-select-btn{border-color:rgba(56,189,248,.8);box-shadow:0 0 0 4px rgba(56,189,248,.18)}
+.nx-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
 .nx-select.invalid .nx-select-btn{border-color:var(--rose);box-shadow:0 0 0 3px rgba(251,113,133,.14)}
 .nx-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nx-select-btn svg{flex:none;color:var(--muted);transition:transform .18s ease}
@@ -444,7 +446,7 @@ main{animation:pageIn .35s ease-out both}
   });
   $$('#menu a[href]').forEach(a => {
     const href = a.getAttribute('href');
-    if (href === location.pathname || (href !== '/' && location.pathname.startsWith(href))) a.setAttribute('aria-current','page');
+    if (href === location.pathname) a.setAttribute('aria-current','page');
   });
 
   // Barra de progreso con rAF (sin trabajo pesado en el scroll)
